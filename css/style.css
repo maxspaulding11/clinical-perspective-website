@@ -2897,3 +2897,29 @@ a:hover { text-decoration: underline; }
 /* Their own page, from the search card. Same weight as the other two links
    in the footer; this is not a lesser destination. */
 .prof-profile-link { color: var(--maroon); }
+
+/* ---- off-season notice on the tracker ---- */
+/* Warm rather than alarming: this is a thank-you, not an error state, so it
+   borrows the cream card the page already uses instead of a warning colour. */
+.season-notice {
+  background: var(--cream);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--maroon);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 0 0 28px;
+  max-width: 68ch;
+}
+.season-notice p { margin: 0 0 12px; line-height: 1.7; font-size: 0.95rem; }
+.season-notice p:last-child { margin-bottom: 0; }
+.season-notice-title {
+  font-family: var(--font-display, Lora, Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--maroon);
+}
+.season-notice-foot { font-size: 0.88rem; color: var(--ink-soft); }
+
+@media (max-width: 600px) {
+  .season-notice { padding: 16px 18px; }
+}
