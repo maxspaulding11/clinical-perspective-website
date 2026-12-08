@@ -65,8 +65,28 @@ PEOPLE = re.compile(r"\b(?:students?|applicants?|applications?|mentees?|trainees
 # and it is the commonest false "accepting" on a faculty page.
 NOT_DOCTORAL = re.compile(r"undergraduate|research assistants?|\bRAs?\b|post-?doc|"
                           r"volunteer|summer intern|high school", re.I)
-DOCTORAL = re.compile(r"graduate students?|doctoral|ph\.?\s?d|clinical psychology "
+# \b before "doctoral": "Postdoctoral Research Associate" in a bio was being
+# read as a statement about doctoral students (UAB, full run).
+DOCTORAL = re.compile(r"graduate students?|\bdoctoral|ph\.?\s?d|clinical psychology "
                       r"program|grad students?", re.I)
+# Never about doctoral admission, whatever else the sentence says. An MA
+# student "seeking to complete a clinical research externship under my
+# supervision" read as accepting (Montclair, full run).
+NEVER_ADMISSION = re.compile(r"externship|practicum|\bM\.?A\.? (?:clinical|program|student)|"
+                             r"master'?s (?:student|program)", re.I)
+# A negation counts only when it sits immediately before the verb. Reading it
+# anywhere in a 400-character chunk let a stray "not" flip the meaning on pages
+# with no full stops.
+NEG_NEAR = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
+                      r"do(?:es)? not|cannot|can'?t|never)\b(?:\W+\w+){0,3}\W*$", re.I)
+TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervise)\b|"
+                         r"\bno\s+(?:new\s+)?(?:openings?|space|slots?|positions?)\b|"
+                         r"\blab is full\b|\bnot accepting students\b", re.I)
+# "2026-2027" means Fall 2026 entry on some pages ("the 2026-2027 academic
+# year", Rochester) and the Fall 2027 cycle on others ("the 2026-2027
+# admissions cycle", UT Dallas). That is not something to guess at, so it is
+# recorded as ambiguous and counted on its own.
+AMBIG_YEAR = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\b", re.I)
 NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
                  r"do(?:es)? not|cannot|can'?t)\b[^.;:]{0,45}?\b(?:accept|tak|recruit|"
                  r"review|consider|admit|seek|mentor|supervis|open|plan)", re.I)
@@ -89,7 +109,8 @@ STUDENT_SUBJECT = re.compile(
 # until the first paragraph. Tulsa's lab site produced "Perinatal
 # Psychobiology Laboratory - at The University of Tulsa Skip to content...".
 CHROME = re.compile(r"skip to (?:main )?content|main menu|toggle navigation|"
-                    r"search this site|\bhome\s*\|", re.I)
+                    r"search this site|\bhome\s*\||please type your desired tags|"
+                    r"is this you\?|powered by|create your own unique website", re.I)
 LABLINK = re.compile(r"\blab\b|laboratory|research group|lab website|"
                      r"personal (?:web)?site|faculty website|research website", re.I)
 ANCHOR = re.compile(r"<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", re.I | re.S)
@@ -162,51 +183,97 @@ def lab_links(html, base):
     return out
 
 
+def _clause(text, a, b, reach=200):
+    """The sentence around text[a:b], or a bounded window where there is none.
+
+    Faculty pages often have no full stops for hundreds of characters -- a
+    sidebar of courses, advisees and society memberships -- so the first
+    version, which split on full stops, handed back 400-character blocks in
+    which the actual claim was impossible to see. This anchors on the verb and
+    stops at the nearest sentence end in each direction.
+    """
+    lo = max(0, a - reach)
+    cut = max(text.rfind(c, lo, a) for c in ".!?")
+    start = cut + 1 if cut >= lo else lo
+    ends = [i for i in (text.find(c, b, b + reach) for c in ".!?") if i != -1]
+    end = min(ends) + 1 if ends else min(len(text), b + reach)
+    return start, end
+
+
 def statements(text, year):
-    """Every sentence saying whether this person is taking doctoral students."""
+    """Every statement saying whether this person is taking doctoral students.
+
+    Anchored on the recruiting verb rather than on sentences, because the
+    meaning lives in the few words around it: who is doing it, whether there is
+    a "not" directly in front, and which cycle is named. Every rule below came
+    from a statement that was wrongly read on a real page.
+    """
     cyc = sweep.cycle_re(year)
-    text = html_mod.unescape(text)
-    found = []
-    for m in re.finditer(r"[^.!?]{15,400}[.!?]", text):
-        s = m.group(0).strip()
-        if not PEOPLE.search(s) or CHROME.search(s):
+    text = re.sub(r"\s+", " ", html_mod.unescape(text))
+    hits = [(m.start(), m.end(), False) for m in sweep.VERB.finditer(text)]
+    hits += [(m.start(), m.end(), True) for m in TRIGGER_NEG.finditer(text)]
+    found, seen = [], set()
+    for a, b, forced_neg in sorted(hits):
+        start, end = _clause(text, a, b)
+        clause = text[start:end].strip()
+        near = text[max(0, a - 80): b + 80]
+        if clause in seen or not PEOPLE.search(near) or CHROME.search(clause):
             continue
-        if STUDENT_SUBJECT.search(s) and not NEG.search(s):
+        neg = forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
+        # The student is the one considering or seeking.
+        if not neg and STUDENT_SUBJECT.search(text[max(0, a - 50): b]):
             continue
-        neg = bool(NEG.search(s) or NO_OPENINGS.search(s))
-        if not (neg or sweep.VERB.search(s)):
+        if NEVER_ADMISSION.search(near):
             continue
-        if NOT_DOCTORAL.search(s) and not DOCTORAL.search(s):
+        # "Not currently accepting undergraduate students" says nothing about
+        # doctoral students -- UT Dallas, read as a PhD refusal.
+        if NOT_DOCTORAL.search(near) and not DOCTORAL.search(near):
             continue
-        ctx = text[max(0, m.start() - 160): m.end() + 160]
-        if cyc.search(s) or cyc.search(ctx):
+        ctx = text[max(0, start - 160): end + 160]
+        if cyc.search(clause) or cyc.search(near):
+            when = str(year)
+        elif AMBIG_YEAR.search(clause):
+            when = "ambiguous:" + AMBIG_YEAR.search(clause).group(0)
+        elif OTHER_YEAR.search(clause):
+            when = "other:" + re.sub(r"\s+", " ", OTHER_YEAR.search(clause).group(0)).strip()
+        elif cyc.search(ctx):
             when = str(year)
         else:
-            o = OTHER_YEAR.search(s)
-            when = ("other:" + re.sub(r"\s+", " ", o.group(0)).strip()) if o else "undated"
-        # An undated sentence about "students" on a faculty page is usually
-        # about teaching, not admissions. Calibration on five programs found
-        # "making them more open to change" (a teaching philosophy) and "plan
-        # to take Duquesne students abroad" (study abroad) both reading as
-        # accepting. A dated sentence carries its own context -- naming the
-        # cycle is what makes it about admissions -- so only the undated ones
-        # are held to needing a doctoral word.
-        if when == "undated" and not DOCTORAL.search(s):
+            when = "undated"
+        # An undated statement about "students" on a faculty page is usually
+        # about teaching -- "making them more open to change", "plan to take
+        # Duquesne students abroad". Naming a cycle is what makes a sentence
+        # about admissions, so only undated ones must name doctoral study.
+        if when == "undated" and not DOCTORAL.search(near):
             continue
-        found.append({"quote": s, "says": "no" if neg else "yes", "year": when})
+        seen.add(clause)
+        found.append({"quote": clause[:300], "says": "no" if neg else "yes", "year": when})
     return found
 
 
 def verdict(stmts, year):
-    """One answer per person, preferring the most specific evidence."""
+    """One answer per person, preferring the most specific evidence.
+
+    A statement naming this cycle beats everything. One naming "2026-2027"
+    comes next -- it is dated, just not unambiguously -- and is reported as
+    its own verdict rather than folded into either cycle. Undated statements
+    come after, and a page that only names an earlier cycle is "stale-only".
+    """
+    def one(pool, suffix):
+        says = {s["says"] for s in pool}
+        if len(says) > 1:
+            return "conflicting" + suffix
+        return ("accepting" if "yes" in says else "not-accepting") + suffix
+
     dated = [s for s in stmts if s["year"] == str(year)]
-    pool = dated or [s for s in stmts if s["year"] == "undated"]
-    if not pool:
-        return "stale-only" if stmts else "no-statement"
-    says = {s["says"] for s in pool}
-    if len(says) > 1:
-        return "conflicting" + ("" if dated else "-undated")
-    return ("accepting" if "yes" in says else "not-accepting") + ("" if dated else "-undated")
+    if dated:
+        return one(dated, "")
+    if any(s["year"].startswith("ambiguous:") for s in stmts):
+        return "ambiguous-year"
+    undated = [s for s in stmts if s["year"] == "undated"]
+    if undated:
+        return one(undated, "-undated")
+    return "stale-only" if stmts else "no-statement"
 
 
 def read_person(f, dead, year):

@@ -47,8 +47,12 @@ VERB = re.compile(
     r"inviting|"
     r"anticipat\w*\s+(?:having\s+)?(?:an?\s+)?openings?|"
     r"(?:has|have|having)\s+(?:an?\s+)?(?:openings?|space|slots?)\s+for|"
-    r"will\s+(?:be\s+)?(?:review|consider|accept|take|admit|recruit|mentor)\w*|"
-    r"taking\s+(?:a\s+|new\s+)?(?:doctoral\s+|graduate\s+)?students?|"
+    r"will\s+(?:be\s+)?(?:review|consider|accept|tak|admit|recruit|mentor)\w*|"
+    # "taking a new clinical psychology graduate student" (Marquette): "a" and
+    # "new" together, then up to three words before "student". "take" above
+    # became "tak" so "will be taking" is caught as well as "will take".
+    r"taking\s+(?!care\b)(?:on\s+)?(?:a\s+)?(?:new\s+)?(?:[\w-]+\s+){0,3}?"
+    r"(?:students?|mentees?|advisees?)|"
     r"(?:hope|expect|intend)\w*\s+to\s+(?:take|admit|recruit|accept)|"
     r"available\s+to\s+(?:mentor|supervise|advise))", re.I)
 FACULTY = re.compile(r"facult|mentor|advisor|adviser|professor|\blab\b", re.I)
@@ -67,9 +71,12 @@ def cycle_re(year):
     Deliberately NOT here: "class of 2027", which means graduating in 2027,
     and "2026-2027", the academic year already decided.
     """
+    # The deep sweep of faculty pages found two more: "matriculation in fall of
+    # 2027" (Marquette) and "admission in Fall, 2027" (SMU), both read as
+    # undated until the optional "of" and comma were allowed here.
     y, n, yy, nn = year, year + 1, year % 100, (year + 1) % 100
     return re.compile(
-        rf"((?:fall|autumn)\s*'?\s*(?:{y}|{yy:02d}\b)"
+        rf"((?:fall|autumn)\s*(?:of\s+|,\s*)?'?\s*(?:{y}|{yy:02d}\b)"
         rf"|\b{y}\s*[-–/]\s*(?:{n}|{nn:02d})\b"
         rf"|\b{y}\s+(?:admissions?|cohort|entry|matriculation|entering|incoming|application)"
         rf"|(?:entering|incoming|admissions?)\s+(?:class\s+|cohort\s+)?(?:of\s+|for\s+)?{y}\b"

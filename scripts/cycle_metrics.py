@@ -152,6 +152,9 @@ def main():
             "found_accepting_for_the_cycle": found_yes,
             "found_not_accepting_for_the_cycle": found_no,
             "statement_with_no_year": v.get("accepting-undated", 0) + v.get("not-accepting-undated", 0),
+            # "2026-2027" means last cycle on some pages and this one on
+            # others, so it is counted here rather than guessed into either.
+            "names_2026_2027_ambiguously": v.get("ambiguous-year", 0),
             "said_nothing_either_way": silent,
             "page_could_not_be_read": v.get("unreadable", 0) + v.get("robots-disallowed", 0),
             "profile_link_dead": v.get("dead-profile", 0),
