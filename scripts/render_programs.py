@@ -438,8 +438,19 @@ def program_page(p, siblings, base_url, header, footer, fmt_date, has_state):
     pcsas = (' &middot; <span class="fac-pcsas" title="Accredited by the '
              'Psychological Clinical Science Accreditation System">PCSAS '
              'accredited</span>' if p.get("pcsas") else "")
-    checked = (f'<span class="fac-checked">Checked '
-               f'{e(fmt_date(p["checked"]))}</span>' if p.get("checked") else "")
+    # Both dates. `checked` is when this entry's quoted sentence was read;
+    # `seen_on` is when the page was last re-read and found unchanged. Only
+    # the first was shown, which made a page re-read in November announce
+    # itself as September -- see freshness() in render_tracker.py.
+    _c, _v = p.get("checked"), p.get("verified")
+    if _c and _v and _v > _c:
+        checked = (f'<span class="fac-checked">Checked {e(fmt_date(_c))} '
+                   f'&middot; unchanged {e(fmt_date(_v))}</span>')
+    elif _c or _v:
+        checked = (f'<span class="fac-checked">Checked '
+                   f'{e(fmt_date(_c or _v))}</span>')
+    else:
+        checked = ""
     verified = confirmed.pill(p, e, fmt_date)
 
     crumb_state = (f'<a href="state/{e(state_slug(p["state"]))}.html">'

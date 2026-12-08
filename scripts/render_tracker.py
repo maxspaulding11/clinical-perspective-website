@@ -175,6 +175,31 @@ STATUS_LABEL = {
     "cohort": "Admits by cohort — no mentor list",
     "closed": "Program closed this cycle",
 }
+
+# Set once the cycle's deadlines have passed, from programs.json's
+# "cycleClosed". Before that it is None and nothing below changes.
+CYCLE_CLOSED = None
+
+
+def status_label(p):
+    """"Not posted yet" stops being true when the cycle ends.
+
+    75 programs finished Fall 2027 on `pending`. Their pages were re-read
+    every two days from September to November and never published a list, so
+    by December "Not posted yet" was telling applicants to keep checking
+    something that was not going to change -- for 29% of the tracker, through
+    the whole application season.
+
+    After the cycle closes those become "No list published", which is what a
+    year of looking actually established. Nothing else moves: the entry still
+    carries its dates and its note, and next cycle the flag comes off and the
+    label goes back to meaning what it says.
+    """
+    if CYCLE_CLOSED and p.get("status") == "pending":
+        return "No list published"
+    return STATUS_LABEL.get(p.get("status"), "")
+
+
 GRE_LABEL = {
     "required": "GRE: required",
     "optional": "GRE: optional",
@@ -285,6 +310,24 @@ def watch_button(p):
             '<span class="watch-btn-text">Notify me</span></button>')
 
 
+def freshness(p):
+    """Both dates, because they answer different questions.
+
+    `checked` belongs beside the quoted sentence: that is the day those words
+    were read off the program's page. `verified` is the day we last confirmed
+    the page still says them. Showing only the first makes a page re-read this
+    morning look two months old; showing only the second detaches the quote
+    from its date. The second half appears only when it adds something.
+    """
+    c, v = p.get("checked"), p.get("verified")
+    if not c and not v:
+        return ""
+    if c and v and v > c:
+        return (f'<span class="fac-checked">Checked {e(c)} '
+                f'&middot; unchanged {e(v)}</span>')
+    return f'<span class="fac-checked">Checked {e(c or v)}</span>'
+
+
 def card(p):
     if p["status"] == "posted":
         n = len(p.get("accepting") or [])
@@ -298,7 +341,7 @@ def card(p):
                  f'{m} considering</span>')
     else:
         badge = (f'<span class="fac-badge {e(p["status"])}">'
-                 f'{e(STATUS_LABEL.get(p["status"], ""))}</span>')
+                 f'{e(status_label(p))}</span>')
 
     sub = e(p["program"])
     if p.get("state"):
@@ -315,8 +358,7 @@ def card(p):
     note = f'<p class="fac-note">{e(p["note"])}</p>' if p.get("note") else ""
     quote = (f'<p class="fac-quote">“{e(p["sourceQuote"])}”</p>'
              if p.get("sourceQuote") else "")
-    checked = (f'<span class="fac-checked">Checked {e(p["checked"])}</span>'
-               if p.get("checked") else "")
+    checked = freshness(p)
 
     # id gives every program a direct anchor, so a search that lands on this
     # page can be pointed at the right entry
@@ -433,10 +475,19 @@ def freshen_updated(data):
 
     It was a hand-maintained field, so it did what hand-maintained fields do:
     a full sweep updated twelve programs and the page still announced the date
-    of the sweep before it. The newest per-program `checked` date is the honest
-    answer and cannot drift. Written back to the file so js/faculty.js, which
-    renders the same line for readers with JavaScript, agrees with the HTML."""
-    newest = max((p["checked"] for p in data["programs"] if p.get("checked")),
+    of the sweep before it. Written back to the file so js/faculty.js, which
+    renders the same line for readers with JavaScript, agrees with the HTML.
+
+    It reads `verified`, not `checked`. `checked` is the date an entry was
+    last EDITED, so it stops moving the moment a program's page settles -- and
+    by December 2026 that had the page announcing September while sweep.py had
+    re-read 174 of those programs on 3 November. The tracker was
+    under-reporting its own freshness by seven weeks, on the page whose whole
+    argument is that it is current and dated. `verified` is when the page was
+    last actually read, which is what "last updated" has always meant to a
+    reader. scripts/merge_verified.py fills it in."""
+    newest = max((p.get("verified") or p.get("checked") or ""
+                  for p in data["programs"]),
                  default=data.get("updated", ""))
     if newest and newest != data.get("updated"):
         data["updated"] = newest
@@ -487,7 +538,9 @@ def set_banner_hidden(text, hidden, cutoff):
 
 
 def render():
+    global CYCLE_CLOSED
     data = json.load(open(DATA, encoding="utf-8"))
+    CYCLE_CLOSED = data.get("cycleClosed") or None
     freshen_updated(data)
     programs = sorted(data["programs"], key=lambda p: p["school"].lower())
     posted = [p for p in programs if p["status"] == "posted"]

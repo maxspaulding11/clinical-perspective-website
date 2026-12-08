@@ -18,6 +18,17 @@
   // build time, so it arrives as a 9KB lookup instead.
   let starMap = {};
 
+  // Set from programs.json's "cycleClosed" once the deadlines have passed.
+  // Twin of CYCLE_CLOSED / status_label() in scripts/render_tracker.py: this
+  // page rebuilds every card on the first keystroke, so a label only the
+  // pre-render knows about reverts the moment anyone filters.
+  let cycleClosed = null;
+
+  function statusLabel(p) {
+    if (cycleClosed && p.status === 'pending') return 'No list published';
+    return STATUS_LABEL[p.status] || '';
+  }
+
   const STATUS_LABEL = {
     posted:     'List posted',
     pending:    'Not posted yet',
@@ -188,11 +199,28 @@
     return '<a class="fac-fix" href="' + esc(href) + '">Something wrong? →</a>';
   }
 
+  // Twin of freshness() in scripts/render_tracker.py -- this page rebuilds its
+  // whole list the moment anyone filters, so a date shown only by the
+  // pre-render disappears on the first keystroke.
+  //
+  // checked  = the day the quoted sentence was read off the program's page
+  // verified = the day we last confirmed the page still says it
+  // Showing only the first made a page re-read this morning look two months
+  // old, which is what sent us looking in the first place.
+  function freshness(p) {
+    if (!p.checked && !p.verified) return '';
+    if (p.checked && p.verified && p.verified > p.checked) {
+      return '<span class="fac-checked">Checked ' + esc(p.checked) +
+             ' · unchanged ' + esc(p.verified) + '</span>';
+    }
+    return '<span class="fac-checked">Checked ' + esc(p.checked || p.verified) + '</span>';
+  }
+
   function card(p) {
     const count = (p.accepting || []).length;
     const badge = p.status === 'posted'
       ? '<span class="fac-badge posted">' + count + ' accepting</span>'
-      : '<span class="fac-badge ' + p.status + '">' + STATUS_LABEL[p.status] + '</span>';
+      : '<span class="fac-badge ' + p.status + '">' + statusLabel(p) + '</span>';
 
     // keep the id the pre-render writes, so a link to a single program
     // still resolves after this script replaces the list
@@ -220,7 +248,7 @@
         '<a href="../programs/' + esc(p.id) + '.html">Full entry →</a>' +
         '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">Check the program\'s own page →</a>' +
         fixLink(p) +
-        (p.checked ? '<span class="fac-checked">Checked ' + esc(p.checked) + '</span>' : '') +
+        freshness(p) +
       '</div>' +
     '</li>';
   }
@@ -321,6 +349,9 @@
       // A failed map costs save buttons, not the page: every name still
       // renders, just without a star.
       starMap = mapData.map || {};
+      // Same flag the pre-render read, so the badge a filter redraws says
+      // what the served HTML said.
+      cycleClosed = progData.cycleClosed || null;
       boot(progData);
     })
     .catch(() => {
