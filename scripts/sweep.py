@@ -31,17 +31,49 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 
 # Verbs seen in the wild. "considering" is here because leaving it out is how
 # Wisconsin's full Fall 2027 list went unnoticed on an earlier pass.
+# Every phrasing here was found on a real program page, not imagined. The
+# additions below the first two lines came from reading the 258-page snapshot
+# in December 2026 for statements the original list could not see:
+#   UCLA          "anticipate having an opening for new students in their labs"
+#   Binghamton    "faculty are inviting applications"
+#   Boston Univ.  "will NOT be taking a student"
+#   SUNY Upstate  "<name> will review applications"
+# The list matched gerunds ("reviewing") but not the future tense most pages
+# actually use ("will review"), so it is matched as a form, not a word.
 VERB = re.compile(
     r"(considering|accepting|recruiting|admitting|reviewing|taking on|seeking|"
-    r"welcoming|open to|plan(?:ning)? to (?:take|admit|recruit)|will admit|"
-    r"interested in (?:taking|admitting|recruiting))", re.I)
+    r"welcoming|open to|plan(?:ning)? to (?:take|admit|recruit|accept)|"
+    r"interested in (?:taking|admitting|recruiting)|"
+    r"inviting|"
+    r"anticipat\w*\s+(?:having\s+)?(?:an?\s+)?openings?|"
+    r"(?:has|have|having)\s+(?:an?\s+)?(?:openings?|space|slots?)\s+for|"
+    r"will\s+(?:be\s+)?(?:review|consider|accept|take|admit|recruit|mentor)\w*|"
+    r"taking\s+(?:a\s+|new\s+)?(?:doctoral\s+|graduate\s+)?students?|"
+    r"(?:hope|expect|intend)\w*\s+to\s+(?:take|admit|recruit|accept)|"
+    r"available\s+to\s+(?:mentor|supervise|advise))", re.I)
 FACULTY = re.compile(r"facult|mentor|advisor|adviser|professor|\blab\b", re.I)
 
 
 def cycle_re(year):
+    """Every way a program page names the cycle, measured, not guessed.
+
+    This used to miss the most common formal one. It accepted "2027-28" but
+    not "2027-2028" -- it wanted the two-digit "28" right after the dash -- and
+    Boston University says "the 2027-2028 class". It also missed "Autumn 2027"
+    (DePaul) and "Fall '27". In December 2026 those gaps were the largest
+    single reason the scanner noticed only 68 of 102 posted lists: 27 of the 34
+    it missed never named the cycle in a format this would accept.
+
+    Deliberately NOT here: "class of 2027", which means graduating in 2027,
+    and "2026-2027", the academic year already decided.
+    """
+    y, n, yy, nn = year, year + 1, year % 100, (year + 1) % 100
     return re.compile(
-        rf"(fall\s*'?\s*{year}|fall\s*{year % 100}\b|{year}\s*[-–]\s*{(year + 1) % 100}|"
-        rf"{year}\s+(?:admissions?|cohort|entry|matriculation))", re.I)
+        rf"((?:fall|autumn)\s*'?\s*(?:{y}|{yy:02d}\b)"
+        rf"|\b{y}\s*[-–/]\s*(?:{n}|{nn:02d})\b"
+        rf"|\b{y}\s+(?:admissions?|cohort|entry|matriculation|entering|incoming|application)"
+        rf"|(?:entering|incoming|admissions?)\s+(?:class\s+|cohort\s+)?(?:of\s+|for\s+)?{y}\b"
+        rf")", re.I)
 
 
 def visible_text(html):
