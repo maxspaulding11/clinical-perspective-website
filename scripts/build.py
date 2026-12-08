@@ -808,6 +808,17 @@ print(f"Faculty: {len(_fac['written'])} pages in faculty/ "
       + (f"; {_fac['removed']} removed" if _fac['removed'] else "") + ").")
 print('Tags:', ', '.join(f'{k} ({len(v)})' for k, v in sorted(by_tag.items())))
 
+# ------------------------------------------------------------------ status
+# What the build knows about itself, so "is it running?" is one fetch rather
+# than a guess from a clone that may be weeks behind.
+import render_status
+
+_st = render_status.render(studies, scheduled)
+print(f"status.json: built {_st['builtOn']}, "
+      f"{_st['studies']['published']} studies published, "
+      f"{_st['studies']['queued']} queued, "
+      f"{_st['reels']['queued']} reels queued.")
+
 # ----------------------------------------------------------------- llms.txt
 # Last, because it counts what everything above just produced.
 import render_llms

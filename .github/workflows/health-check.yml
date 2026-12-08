@@ -1,0 +1,111 @@
+# Is the site up, and is the daily build still doing anything?
+#
+# The failure this exists for is not a crash. It is silence. In December 2026
+# a stale local clone made a month of published work look missing, and the
+# wrong conclusion -- "the build died five weeks ago" -- survived until a push
+# was rejected. Nothing was watching, so nothing contradicted it.
+#
+# There is no email secret here on purpose. GitHub already emails the owner
+# when a scheduled workflow fails, so failing the run IS the notification, and
+# it cannot break because a key expired.
+#
+# It fails only on things that are actually wrong. A dry queue in February is
+# not wrong; it is February. A workflow that goes red for normal conditions
+# teaches you to ignore it, which is the state this is meant to end.
+name: Health check
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # Mondays, ~8am Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the live site
+        shell: python {0}
+        run: |
+          import datetime, json, sys, urllib.request
+
+          BASE = "https://theclinicalperspective.org"
+          problems, notes = [], []
+
+          def get(path):
+              req = urllib.request.Request(
+                  BASE + path,
+                  headers={"User-Agent": "TCP-health-check"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return r.status, r.read().decode("utf-8")
+
+          # 1. Is it serving at all? Netlify returned 503 site-wide for
+          #    bandwidth in October 2026, so this is not hypothetical.
+          try:
+              code, _ = get("/")
+              if code != 200:
+                  problems.append(f"homepage returned HTTP {code}")
+          except Exception as e:
+              problems.append(f"homepage unreachable: {e}")
+
+          # 2. What does the build say about itself?
+          status = None
+          try:
+              code, body = get("/status.json")
+              status = json.loads(body)
+          except Exception as e:
+              problems.append(f"status.json unreadable: {e}")
+
+          if status:
+              today = datetime.date.today()
+              built = datetime.date.fromisoformat(status["builtOn"])
+              age = (today - built).days
+              notes.append(f"last build {status['builtOn']} ({age} days ago)")
+
+              # The daily build commits only when something changed, and off
+              # season that can be nothing for a day or two. Four days of
+              # silence is past any innocent explanation.
+              if age > 4:
+                  problems.append(
+                      f"the site was last built {age} days ago "
+                      f"({status['builtOn']}) -- the daily build has stopped")
+
+              st = status["studies"]
+              notes.append(f"{st['published']} studies published, "
+                           f"newest {st['newest']}, {st['queued']} queued")
+
+              # The specific failure that went unnoticed for a month: content
+              # written, dated, and never published.
+              if st["queued"] and st["next"] and st["next"] < today.isoformat():
+                  problems.append(
+                      f"a study was due on {st['next']} and is still "
+                      f"unpublished -- {st['queued']} in the queue")
+
+              rl = status["reels"]
+              notes.append(f"{rl['queued']} reels queued"
+                           + (f", next {rl['next']}, last {rl['last']}"
+                              if rl["queued"] else ""))
+
+              tr = status["tracker"]
+              notes.append(f"tracker: {tr['acceptingFaculty']} accepting across "
+                           f"{tr['posted']} of {tr['programs']} programs, "
+                           f"updated {tr['updated']}"
+                           + (" (cycle closed)" if tr.get("cycleClosed") else ""))
+
+          print("STATE")
+          for n in notes:
+              print("  " + n)
+
+          if problems:
+              print("\nPROBLEMS")
+              for p in problems:
+                  print("  ! " + p)
+              sys.exit(1)
+
+          print("\nAll clear.")

@@ -1,0 +1,24 @@
+{
+ "_readme": "Written by scripts/render_status.py on every build. If builtOn is not recent, the daily build is not running.",
+ "builtOn": "2026-12-07",
+ "studies": {
+  "published": 129,
+  "newest": "2026-11-24",
+  "queued": 0,
+  "next": null
+ },
+ "reels": {
+  "queued": 26,
+  "next": "2026-12-11",
+  "last": "2027-01-05"
+ },
+ "tracker": {
+  "programs": 258,
+  "posted": 102,
+  "acceptingFaculty": 524,
+  "updated": "2026-11-03",
+  "cycle": "Fall 2027",
+  "cycleClosed": "2026-12-07"
+ },
+ "facultyPages": 2589
+}
