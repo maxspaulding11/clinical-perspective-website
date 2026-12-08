@@ -1,0 +1,325 @@
+# -*- coding: utf-8 -*-
+"""Read every faculty page behind the programs that publish no list.
+
+sweep.py reads one URL per program. For 39 programs that is the wrong page:
+21 spread the answer across individual lab sites and 18 tell applicants to
+contact faculty directly, so the program page says nothing and the tracker
+said "No list published" -- true at the program level, and the wrong thing to
+tell an applicant when the answer is sitting one click away. Tulsa is the
+example: its answer is on six lab sites, and only one was ever read.
+
+For each faculty member on those programs' rosters this reads their
+university profile and up to two lab sites linked from it, and records every
+sentence that says whether they are taking students -- with the exact quote,
+the URL, which way it points, and which year it is about. Nothing is claimed
+without the sentence that says it.
+
+RECORD ONLY. This writes a findings file and a summary. It does not touch
+data/programs.json, and nothing it finds goes on the site until a person has
+read it. Page text is third-party, so the findings live beside the Website
+folder like sweep.py's snapshots, not in git.
+
+    python scripts/deep_sweep.py                 # the 39
+    python scripts/deep_sweep.py --program university-of-tulsa-phd
+    python scripts/deep_sweep.py --limit 3       # calibration run
+
+Polite by construction: it identifies itself and gives an address, obeys
+robots.txt, reads one page at a time from any one university with a pause
+between, and skips profile links already known to be dead.
+"""
+import argparse
+import collections
+import concurrent.futures as cf
+import datetime
+import html as html_mod
+import io
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+
+sys.stdout.reconfigure(encoding="utf-8")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import sweep  # noqa: E402  -- same vocabulary, same page reading
+
+OUT_DIR = os.path.join(os.path.dirname(SITE), "Tracker Snapshots", "deep")
+URLCACHE = os.path.join(HERE, "profile-urls.json")
+
+UA = ("Mozilla/5.0 (compatible; TCPResearch/1.0; "
+      "+https://theclinicalperspective.org/about.html; "
+      "theclinicalperspective@gmail.com)")
+PAUSE = 1.5          # seconds between two requests to the same university
+MAX_LAB_LINKS = 2
+
+PEOPLE = re.compile(r"\b(?:students?|applicants?|applications?|mentees?|trainees?|"
+                    r"graduate|doctoral|ph\.?\s?d)\b", re.I)
+# A lab recruiting an undergraduate RA is not a lab taking a doctoral student,
+# and it is the commonest false "accepting" on a faculty page.
+NOT_DOCTORAL = re.compile(r"undergraduate|research assistants?|\bRAs?\b|post-?doc|"
+                          r"volunteer|summer intern|high school", re.I)
+DOCTORAL = re.compile(r"graduate students?|doctoral|ph\.?\s?d|clinical psychology "
+                      r"program|grad students?", re.I)
+NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
+                 r"do(?:es)? not|cannot|can'?t)\b[^.;:]{0,45}?\b(?:accept|tak|recruit|"
+                 r"review|consider|admit|seek|mentor|supervis|open|plan)", re.I)
+NO_OPENINGS = re.compile(r"\bno\s+(?:new\s+)?(?:openings?|space|slots?|positions?)\b|"
+                         r"\bsabbatical\b|\bon leave\b|\blab is full\b", re.I)
+OTHER_YEAR = re.compile(r"(?:fall|autumn)\s*'?\s*(20(?:2[0-68]|1\d)|(?:2[0-68]|1\d)\b)|"
+                        r"\b(20(?:2[0-5]))\s*[-–/]\s*(?:20)?\d\d\b|"
+                        r"\b(2028)\s*[-–/]\s*(?:20)?29\b", re.I)
+SOCIAL = re.compile(r"twitter\.com|x\.com|linkedin|facebook|instagram|youtube|"
+                    r"scholar\.google|researchgate|orcid|bsky|mailto:|\.pdf(?:$|\?)", re.I)
+# When the STUDENT is the one considering or seeking -- "for students
+# considering graduate school", "applicants seeking a mentor" -- the sentence
+# says nothing about whether the professor is taking anyone. Calibration on
+# Tulsa marked Takakuni Suzuki as accepting from exactly that sentence.
+STUDENT_SUBJECT = re.compile(
+    r"\b(?:students?|applicants?|those|you|individuals|undergraduates?)\s+"
+    r"(?:who\s+are\s+|that\s+are\s+)?(?:considering|seeking|interested|"
+    r"applying|looking|planning|hoping)", re.I)
+# A page's banner reads as one long "sentence" because there is no full stop
+# until the first paragraph. Tulsa's lab site produced "Perinatal
+# Psychobiology Laboratory - at The University of Tulsa Skip to content...".
+CHROME = re.compile(r"skip to (?:main )?content|main menu|toggle navigation|"
+                    r"search this site|\bhome\s*\|", re.I)
+LABLINK = re.compile(r"\blab\b|laboratory|research group|lab website|"
+                     r"personal (?:web)?site|faculty website|research website", re.I)
+ANCHOR = re.compile(r"<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", re.I | re.S)
+
+_host_lock = collections.defaultdict(threading.Lock)
+_host_last = {}
+_robots = {}
+_robots_lock = threading.Lock()
+
+
+def allowed(url):
+    host = urllib.parse.urlsplit(url)
+    root = f"{host.scheme}://{host.netloc}"
+    with _robots_lock:
+        rp = _robots.get(root)
+        if rp is None:
+            rp = urllib.robotparser.RobotFileParser(root + "/robots.txt")
+            try:
+                req = urllib.request.Request(root + "/robots.txt",
+                                             headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    rp.parse(r.read().decode("utf-8", "replace").splitlines())
+            except Exception:
+                rp.parse([])          # unreadable robots.txt: allow, as browsers do
+            _robots[root] = rp
+    return rp.can_fetch(UA, url)
+
+
+def get(url):
+    """(html, status). One request at a time per university, paced."""
+    host = urllib.parse.urlsplit(url).netloc
+    if not allowed(url):
+        return None, "robots-disallowed"
+    with _host_lock[host]:
+        wait = PAUSE - (time.time() - _host_last.get(host, 0))
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                raw = r.read(2_000_000)
+                ctype = r.headers.get("Content-Type", "")
+            if "html" not in ctype and "text" not in ctype:
+                return None, "not-html"
+            html = raw.decode("utf-8", "replace")
+            return html, "ok"
+        except urllib.error.HTTPError as e:
+            return None, f"http-{e.code}"
+        except Exception as e:
+            return None, type(e).__name__
+        finally:
+            _host_last[host] = time.time()
+
+
+def lab_links(html, base):
+    out = []
+    for href, label in ANCHOR.findall(html):
+        text = re.sub(r"<[^>]+>|\s+", " ", label).strip()
+        if not (LABLINK.search(text) or LABLINK.search(href)):
+            continue
+        url = urllib.parse.urljoin(base, href.strip())
+        if not url.startswith(("http://", "https://")) or SOCIAL.search(url):
+            continue
+        if url.split("#")[0].rstrip("/") == base.split("#")[0].rstrip("/"):
+            continue
+        if url not in out:
+            out.append(url)
+        if len(out) >= MAX_LAB_LINKS:
+            break
+    return out
+
+
+def statements(text, year):
+    """Every sentence saying whether this person is taking doctoral students."""
+    cyc = sweep.cycle_re(year)
+    text = html_mod.unescape(text)
+    found = []
+    for m in re.finditer(r"[^.!?]{15,400}[.!?]", text):
+        s = m.group(0).strip()
+        if not PEOPLE.search(s) or CHROME.search(s):
+            continue
+        if STUDENT_SUBJECT.search(s) and not NEG.search(s):
+            continue
+        neg = bool(NEG.search(s) or NO_OPENINGS.search(s))
+        if not (neg or sweep.VERB.search(s)):
+            continue
+        if NOT_DOCTORAL.search(s) and not DOCTORAL.search(s):
+            continue
+        ctx = text[max(0, m.start() - 160): m.end() + 160]
+        if cyc.search(s) or cyc.search(ctx):
+            when = str(year)
+        else:
+            o = OTHER_YEAR.search(s)
+            when = ("other:" + re.sub(r"\s+", " ", o.group(0)).strip()) if o else "undated"
+        # An undated sentence about "students" on a faculty page is usually
+        # about teaching, not admissions. Calibration on five programs found
+        # "making them more open to change" (a teaching philosophy) and "plan
+        # to take Duquesne students abroad" (study abroad) both reading as
+        # accepting. A dated sentence carries its own context -- naming the
+        # cycle is what makes it about admissions -- so only the undated ones
+        # are held to needing a doctoral word.
+        if when == "undated" and not DOCTORAL.search(s):
+            continue
+        found.append({"quote": s, "says": "no" if neg else "yes", "year": when})
+    return found
+
+
+def verdict(stmts, year):
+    """One answer per person, preferring the most specific evidence."""
+    dated = [s for s in stmts if s["year"] == str(year)]
+    pool = dated or [s for s in stmts if s["year"] == "undated"]
+    if not pool:
+        return "stale-only" if stmts else "no-statement"
+    says = {s["says"] for s in pool}
+    if len(says) > 1:
+        return "conflicting" + ("" if dated else "-undated")
+    return ("accepting" if "yes" in says else "not-accepting") + ("" if dated else "-undated")
+
+
+def read_person(f, dead, year):
+    rec = {"name": f["name"], "profile": f.get("url"), "pages": [], "statements": []}
+    url = f.get("url") or ""
+    if not url.startswith(("http://", "https://")):
+        rec["verdict"] = "no-profile"
+        return rec
+    if url in dead:
+        rec["verdict"] = "dead-profile"
+        return rec
+    html, st = get(url)
+    rec["pages"].append({"url": url, "status": st})
+    if not html:
+        rec["verdict"] = "unreadable" if st != "robots-disallowed" else "robots-disallowed"
+        return rec
+    text = sweep.visible_text(html)
+    if sweep.BLOCK_PAGE.search(text[:600]) and len(text) < 2000:
+        rec["pages"][-1]["status"] = "block-page"
+        rec["verdict"] = "unreadable"
+        return rec
+    for s in statements(text, year):
+        rec["statements"].append({**s, "url": url})
+    for lab in lab_links(html, url):
+        lh, ls = get(lab)
+        rec["pages"].append({"url": lab, "status": ls})
+        if lh:
+            for s in statements(sweep.visible_text(lh), year):
+                rec["statements"].append({**s, "url": lab})
+    rec["verdict"] = verdict(rec["statements"], year)
+    return rec
+
+
+def targets(programs):
+    out = []
+    for p in programs:
+        if p["status"] != "pending":
+            continue
+        n = (p.get("note") or "").lower()
+        if re.search(r"lab (?:site|page)s?|individual (?:lab|faculty)|each faculty|"
+                     r"faculty (?:profile|page)s|links? out", n):
+            out.append((p, "answer-on-lab-pages"))
+        elif re.search(r"contact|email (?:the|faculty|individual)|reach out|directly", n):
+            out.append((p, "contact-faculty-directly"))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--program", action="append", help="limit to these program ids")
+    ap.add_argument("--limit", type=int, help="first N target programs only")
+    ap.add_argument("--year", type=int, default=2027)
+    ap.add_argument("--workers", type=int, default=8)
+    args = ap.parse_args()
+
+    programs = json.load(io.open(os.path.join(SITE, "data", "programs.json"),
+                                 encoding="utf-8"))["programs"]
+    profs = json.load(io.open(os.path.join(SITE, "data", "professors.json"),
+                              encoding="utf-8"))["professors"]
+    dead = set()
+    if os.path.exists(URLCACHE):
+        dead = set(json.load(io.open(URLCACHE, encoding="utf-8")).get("dead", []))
+
+    tg = targets(programs)
+    if args.program:
+        tg = [t for t in tg if t[0]["id"] in args.program]
+    if args.limit:
+        tg = tg[:args.limit]
+    roster = collections.defaultdict(list)
+    for f in profs:
+        roster[(f["school"], f["program"])].append(f)
+
+    jobs = [(p, why, f) for p, why in tg for f in roster[(p["school"], p["program"])]]
+    print(f"{len(tg)} programs, {len(jobs)} faculty to read "
+          f"(one request at a time per university, {PAUSE}s apart)")
+
+    results = collections.defaultdict(list)
+    done = 0
+    with cf.ThreadPoolExecutor(args.workers) as ex:
+        futs = {ex.submit(read_person, f, dead, args.year): (p, why) for p, why, f in jobs}
+        for fut in cf.as_completed(futs):
+            p, why = futs[fut]
+            results[p["id"]].append(fut.result())
+            done += 1
+            if done % 25 == 0:
+                print(f"  {done}/{len(jobs)}")
+
+    report = []
+    for p, why in tg:
+        people = sorted(results[p["id"]], key=lambda r: r["name"])
+        v = collections.Counter(r["verdict"] for r in people)
+        report.append({"id": p["id"], "school": p["school"], "program": p["program"],
+                       "why_deep": why, "faculty": len(people),
+                       "verdicts": dict(v), "people": people})
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    stamp = datetime.date.today().isoformat()
+    out = os.path.join(OUT_DIR, f"deep-{stamp}.json")
+    with io.open(out, "w", encoding="utf-8") as f:
+        json.dump({"_readme": "Written by Website/scripts/deep_sweep.py. RECORD ONLY: "
+                              "nothing here has been applied to the tracker. Every "
+                              "verdict carries the sentence and URL it came from.",
+                   "ran": stamp, "cycle": f"Fall {args.year}", "programs": report},
+                  f, indent=1, ensure_ascii=False)
+
+    total = collections.Counter()
+    for r in report:
+        total.update(r["verdicts"])
+    print(f"\nwrote {out}\n")
+    for k, n in total.most_common():
+        print(f"  {n:>4}  {k}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
