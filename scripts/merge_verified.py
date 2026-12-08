@@ -58,8 +58,6 @@ def main():
         if not seen:
             missing += 1
             continue
-        if p.get("verified") != seen:
-            set_ += 1
         # The sweep can only ever have looked on or after the day the entry was
         # written, so a snapshot older than `checked` means the page has not
         # been re-read since the edit. Keep the later of the two rather than
@@ -69,6 +67,12 @@ def main():
             seen = p["checked"]
         elif p.get("checked") and seen > p["checked"]:
             ahead += 1
+        # Counted AFTER the clamp, against the value actually written. Comparing
+        # before it reported the two clamped entries as changed on every run,
+        # so a sweep that altered nothing still claimed it had -- in the one
+        # line of output anybody reads to decide whether to look closer.
+        if p.get("verified") != seen:
+            set_ += 1
         if not args.dry_run:
             p["verified"] = seen
 
