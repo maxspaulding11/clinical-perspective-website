@@ -121,26 +121,65 @@ _robots = {}
 _robots_lock = threading.Lock()
 
 
+# The whole request, not each piece of it. A socket timeout only fires when
+# NOTHING arrives for that long, so a server dripping a byte every few seconds
+# never trips it -- and r.read(n) then waits to fill n bytes. The second full
+# run in December 2026 sat for 24 hours without finishing because of exactly
+# this. Every request now has a wall-clock budget it cannot exceed.
+REQUEST_BUDGET = 30
+_robots_root_lock = collections.defaultdict(threading.Lock)
+
+
+def _fetch(url, limit, budget=REQUEST_BUDGET):
+    """(bytes, content_type) within `budget` seconds total, or an exception."""
+    deadline = time.time() + budget
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        ctype = r.headers.get("Content-Type", "")
+        chunks, total = [], 0
+        while total < limit:
+            if time.time() > deadline:
+                raise TimeoutError(f"over {budget}s")
+            # read1 returns whatever has arrived instead of waiting to fill
+            # the buffer, so the deadline is checked as the bytes trickle in.
+            b = r.read1(65536)
+            if not b:
+                break
+            chunks.append(b)
+            total += len(b)
+    return b"".join(chunks), ctype
+
+
 def allowed(url):
-    host = urllib.parse.urlsplit(url)
-    root = f"{host.scheme}://{host.netloc}"
+    """Obey robots.txt. Fetched once per university, never under a shared lock.
+
+    The first version held ONE lock for every university while downloading a
+    robots.txt, so a single slow server froze every thread in the run. Now
+    only requests to that same university wait for it, and the fetch has the
+    same wall-clock budget as everything else.
+    """
+    parts = urllib.parse.urlsplit(url)
+    root = f"{parts.scheme}://{parts.netloc}"
     with _robots_lock:
         rp = _robots.get(root)
-        if rp is None:
-            rp = urllib.robotparser.RobotFileParser(root + "/robots.txt")
-            try:
-                req = urllib.request.Request(root + "/robots.txt",
-                                             headers={"User-Agent": UA})
-                with urllib.request.urlopen(req, timeout=15) as r:
-                    rp.parse(r.read().decode("utf-8", "replace").splitlines())
-            except Exception:
-                rp.parse([])          # unreadable robots.txt: allow, as browsers do
-            _robots[root] = rp
+    if rp is None:
+        with _robots_root_lock[root]:
+            with _robots_lock:
+                rp = _robots.get(root)
+            if rp is None:
+                rp = urllib.robotparser.RobotFileParser(root + "/robots.txt")
+                try:
+                    raw, _ = _fetch(root + "/robots.txt", 500_000, budget=15)
+                    rp.parse(raw.decode("utf-8", "replace").splitlines())
+                except Exception:
+                    rp.parse([])      # unreadable robots.txt: allow, as browsers do
+                with _robots_lock:
+                    _robots[root] = rp
     return rp.can_fetch(UA, url)
 
 
 def get(url):
-    """(html, status). One request at a time per university, paced."""
+    """(html, status). One request at a time per university, paced, bounded."""
     host = urllib.parse.urlsplit(url).netloc
     if not allowed(url):
         return None, "robots-disallowed"
@@ -149,14 +188,10 @@ def get(url):
         if wait > 0:
             time.sleep(wait)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                raw = r.read(2_000_000)
-                ctype = r.headers.get("Content-Type", "")
+            raw, ctype = _fetch(url, 2_000_000)
             if "html" not in ctype and "text" not in ctype:
                 return None, "not-html"
-            html = raw.decode("utf-8", "replace")
-            return html, "ok"
+            return raw.decode("utf-8", "replace"), "ok"
         except urllib.error.HTTPError as e:
             return None, f"http-{e.code}"
         except Exception as e:
@@ -350,34 +385,50 @@ def main():
     print(f"{len(tg)} programs, {len(jobs)} faculty to read "
           f"(one request at a time per university, {PAUSE}s apart)")
 
+    os.makedirs(OUT_DIR, exist_ok=True)
+    stamp = datetime.date.today().isoformat()
+    out = os.path.join(OUT_DIR, f"deep-{stamp}.json")
+
+    def build_report():
+        rep = []
+        for p, why in tg:
+            people = sorted(results[p["id"]], key=lambda r: r["name"])
+            v = collections.Counter(r["verdict"] for r in people)
+            rep.append({"id": p["id"], "school": p["school"], "program": p["program"],
+                        "why_deep": why, "faculty": len(people),
+                        "verdicts": dict(v), "people": people})
+        return rep
+
+    def save(rep, complete):
+        tmp = out + ".part"
+        with io.open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"_readme": "Written by Website/scripts/deep_sweep.py. RECORD ONLY: "
+                                  "nothing here has been applied to the tracker. Every "
+                                  "verdict carries the sentence and URL it came from.",
+                       "ran": stamp, "cycle": f"Fall {args.year}", "complete": complete,
+                       "faculty_read": done, "faculty_total": len(jobs), "programs": rep},
+                      f, indent=1, ensure_ascii=False)
+        os.replace(tmp, out)
+
+    # Progress goes out as it happens and the findings are saved every 25
+    # people. The run that stalled for 24 hours printed nothing and wrote
+    # nothing until the very end, so a stall cost every page already read.
     results = collections.defaultdict(list)
     done = 0
+    started = time.time()
     with cf.ThreadPoolExecutor(args.workers) as ex:
         futs = {ex.submit(read_person, f, dead, args.year): (p, why) for p, why, f in jobs}
         for fut in cf.as_completed(futs):
             p, why = futs[fut]
             results[p["id"]].append(fut.result())
             done += 1
-            if done % 25 == 0:
-                print(f"  {done}/{len(jobs)}")
+            if done % 25 == 0 or done == len(jobs):
+                mins = (time.time() - started) / 60
+                print(f"  {done}/{len(jobs)}  ({mins:.1f} min)", flush=True)
+                save(build_report(), complete=False)
 
-    report = []
-    for p, why in tg:
-        people = sorted(results[p["id"]], key=lambda r: r["name"])
-        v = collections.Counter(r["verdict"] for r in people)
-        report.append({"id": p["id"], "school": p["school"], "program": p["program"],
-                       "why_deep": why, "faculty": len(people),
-                       "verdicts": dict(v), "people": people})
-
-    os.makedirs(OUT_DIR, exist_ok=True)
-    stamp = datetime.date.today().isoformat()
-    out = os.path.join(OUT_DIR, f"deep-{stamp}.json")
-    with io.open(out, "w", encoding="utf-8") as f:
-        json.dump({"_readme": "Written by Website/scripts/deep_sweep.py. RECORD ONLY: "
-                              "nothing here has been applied to the tracker. Every "
-                              "verdict carries the sentence and URL it came from.",
-                   "ran": stamp, "cycle": f"Fall {args.year}", "programs": report},
-                  f, indent=1, ensure_ascii=False)
+    report = build_report()
+    save(report, complete=True)
 
     total = collections.Counter()
     for r in report:
