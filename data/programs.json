@@ -1752,7 +1752,23 @@
    ],
    "appInfoSourceUrl": "https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/psychology/psychology-phd.php",
    "appInfoChecked": "2026-08-19",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Elizabeth Pienkos",
+      "quote": "At Duquesne, she leads the Situated Phenomenology Lab, which is open to graduate students interested in developing novel research projects emphasizing the intertwining of self and world in subjective experience.",
+      "url": "https://www.duq.edu/faculty-and-staff/elizabeth-pienkos.php",
+      "id": "elizabeth-pienkos-duquesne-university",
+      "says": "yes"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "east-carolina-university-phd",
@@ -1813,7 +1829,34 @@
    ],
    "appInfoSourceUrl": "https://www.etsu.edu/cas/psychology/academic_programs/grad_programs.php",
    "appInfoChecked": "2026-08-19",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Meredith Ginley",
+      "quote": "Dr Ginley is actively recruiting for a new graduate student to start in Fall 2027.",
+      "url": "https://faculty.etsu.edu/ginleym/joinlab.aspx",
+      "id": "meredith-ginley-east-tennessee-state-university"
+     },
+     {
+      "name": "Rachel Miller-Slough",
+      "quote": "Dr Miller-Slough will be reviewing graduate applications for the Fall 2027 application cycle.",
+      "url": "https://www.etsu.edu/cas/psychology/developmental-psychopathology-lab/people.php",
+      "id": "rachel-miller-slough-east-tennessee-state-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": [
+     {
+      "name": "Kelly E. Moore",
+      "names": "Fall 2026",
+      "url": "https://www.etsu.edu/cas/psychology/carelab/"
+     }
+    ]
+   }
   },
   {
    "id": "eastern-kentucky-university-psyd",
@@ -2309,7 +2352,73 @@
    ],
    "appInfoSourceUrl": "https://psychology.gmu.edu/programs/la-phd-psyc-cln/application",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Amanda L Sanchez",
+      "quote": "; reducing mental health disparities; community-engagement, equity-informed implementation science Dr Sanchez will be taking a new PhD student for Fall 2027.",
+      "url": "https://clinical.gmu.edu/people/asanch49",
+      "id": "amanda-l-sanchez-george-mason-university"
+     },
+     {
+      "name": "Lauren B Cattaneo",
+      "quote": "Dr Cattaneo does plan to take a student in Fall 2027.",
+      "url": "https://clinical.gmu.edu/people/lcattane",
+      "id": "lauren-b-cattaneo-george-mason-university"
+     },
+     {
+      "name": "Leah M Adams",
+      "quote": "Dr Adams will be reviewing applications for a new PhD student for the Fall 2027 application cycle.",
+      "url": "https://clinical.gmu.edu/people/ladamse",
+      "id": "leah-m-adams-george-mason-university"
+     },
+     {
+      "name": "Tara Chaplin",
+      "quote": "*Dr Chaplin will be taking a new PhD student this year (to start in Fall 2027).",
+      "url": "https://clinical.gmu.edu/people/tchaplin",
+      "id": "tara-chaplin-george-mason-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Christianne Esposito-Smythers",
+      "quote": "ntion programs for adolescent mental health problems, implementation science Dr Esposito-Smythers will not be accepting a new student for Fall of 2027.",
+      "url": "https://clinical.gmu.edu/people/cesposi1",
+      "id": "christianne-esposito-smythers-george-mason-university"
+     },
+     {
+      "name": "Jerome Short",
+      "quote": "Dr Short does not plan to accept a new PhD student advisee for the Fall 2027 semester.",
+      "url": "https://clinical.gmu.edu/people/jshort",
+      "id": "jerome-short-george-mason-university"
+     },
+     {
+      "name": "Natasha A Tonge",
+      "quote": "iety; depression; patient-provider interactions in adults; AI/ML in mental healthcare Dr Natasha Tonge IS NOT accepting applications in Fall 2026 for the Fall 2027 cohort Dr Natasha Tonge received her B.",
+      "url": "https://clinical.gmu.edu/people/ntonge",
+      "id": "natasha-a-tonge-george-mason-university"
+     },
+     {
+      "name": "Sarah Fischer",
+      "quote": "Fischer Director of Clinical Training in Psychology Professor personality traits and psychosocial factors influencing the co-morbidity and maintenance of addictive behavior patterns Dr Fischer is NOT accepting PhD students for Fall 2027.",
+      "url": "https://clinical.gmu.edu/people/snowaczy",
+      "id": "sarah-fischer-george-mason-university"
+     }
+    ],
+    "noYear": [
+     {
+      "name": "Keith D Renshaw",
+      "quote": "He is not accepting doctoral students at this time.",
+      "url": "https://clinical.gmu.edu/people/krenshaw",
+      "id": "keith-d-renshaw-george-mason-university",
+      "says": "no"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "george-washington-university-phd",
@@ -2553,7 +2662,53 @@
     "on": "2026-09-21",
     "cycle": "Fall 2027"
    },
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Joshua Swift",
+      "quote": "2010 PhD, Clinical Psychology with a Quantitative Specialization, Oklahoma State University, 2010 Dr Swift is accepting one clinical PhD student for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-239840-en.html",
+      "id": "joshua-swift-idaho-state-university"
+     },
+     {
+      "name": "Sam Peer",
+      "quote": "in Psychology, Wilmington University (2011) Dr Peer is accepting two clinical PhD students for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-239853-en.html",
+      "id": "sam-peer-idaho-state-university"
+     },
+     {
+      "name": "Sarah Emert",
+      "quote": "(2011) University of Arizona MA (2016) University of Alabama PhD (2020) University of Alabama Postdoctoral Fellow (2020-2023) University of Arizona Dr Emert is accepting one clinical PhD student for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-249717-en.html",
+      "id": "sarah-emert-idaho-state-university"
+     },
+     {
+      "name": "Shannon Lynch",
+      "quote": "Dr Lynch will be accepting one clinical PhD graduate student for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-239836-en.html",
+      "id": "shannon-lynch-idaho-state-university"
+     },
+     {
+      "name": "Wilson Trusty",
+      "quote": ", Psychology (2018), University of Idaho Dr Trusty is accepting up to two clinical PhD student for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-313074-en.html",
+      "id": "wilson-trusty-idaho-state-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Robert Rieske",
+      "quote": "University, Columbus, OH PhD in Clinical Psychology, Louisiana State University (2015) Dr Rieske will NOT be accepting graduate students for admission in fall 2027.",
+      "url": "https://www.isu.edu/psych/about/faculty/staffdirectoryentries/name-239838-en.html",
+      "id": "robert-rieske-idaho-state-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "illinois-institute-of-technology-phd",
@@ -3067,7 +3222,71 @@
    ],
    "appInfoSourceUrl": "https://www.lsu.edu/hss/psychology/grad/prospective-student/NatureoftheProgram.php",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Amy Mikolajewski",
+      "quote": "Dr Mikolajewski will be accepting students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/mikolajewski.php",
+      "id": "amy-mikolajewski-louisiana-state-university"
+     },
+     {
+      "name": "Daniel Capron",
+      "quote": "Dr Capron is accepting students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/capron.php",
+      "id": "daniel-capron-louisiana-state-university"
+     },
+     {
+      "name": "Elia Soto",
+      "quote": "Dr Soto will be accepting students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/esoto.php",
+      "id": "elia-soto-louisiana-state-university"
+     },
+     {
+      "name": "Jessica Zakrzewski",
+      "quote": "edu Dr Zakrzewski will be accepting students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/zakrzewski.php",
+      "id": "jessica-zakrzewski-louisiana-state-university"
+     },
+     {
+      "name": "Julia Buckner",
+      "quote": "Dr Buckner is accepting new students in Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/buckner.php",
+      "id": "julia-buckner-louisiana-state-university"
+     },
+     {
+      "name": "Matthew Calamia",
+      "quote": "edu View my lab webpage Dr Calamia is accepting new students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/calamia.php",
+      "id": "matthew-calamia-louisiana-state-university"
+     },
+     {
+      "name": "Raymond Tucker",
+      "quote": "Dr Tucker will be accepting students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/Tucker.php",
+      "id": "raymond-tucker-louisiana-state-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Alex Cohen",
+      "quote": "Dr Alex Cohen is not accepting graduate students for Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/cohen.php",
+      "id": "alex-cohen-louisiana-state-university"
+     },
+     {
+      "name": "Ryan Hill",
+      "quote": "edu Dr Hill is not accepting new students in Fall 2027.",
+      "url": "https://www.lsu.edu/hss/psychology/faculty/clinical/hill.php",
+      "id": "ryan-hill-louisiana-state-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "loyola-university-chicago-phd",
@@ -3169,7 +3388,28 @@
    ],
    "appInfoSourceUrl": "https://www.marquette.edu/psychology/phd-apply-clinical-psychology-program.php",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [
+     {
+      "name": "Amy Vaughan Van Hecke",
+      "quote": "Dr Van Hecke will not be taking a new clinical psychology graduate student for matriculation in fall of 2027.",
+      "url": "https://www.marquette.edu/psychology/directory/amy-vaughan-van-hecke.php",
+      "id": "amy-vaughan-van-hecke-marquette-university"
+     },
+     {
+      "name": "Nakia Gordon",
+      "quote": "Dr Gordon will not be taking a new clinical psychology graduate student for matriculation in fall of 2027.",
+      "url": "https://www.marquette.edu/psychology/directory/nakia-gordon.php",
+      "id": "nakia-gordon-marquette-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "marshall-university-psyd",
@@ -3475,7 +3715,22 @@
    ],
    "appInfoSourceUrl": "https://www.montclair.edu/academics/programs/phd-clinical-psychology",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Jeremy K. Fox",
+      "quote": "Note: The RECAP Lab is actively recruiting a new doctoral student for Fall 2027 admission to the Montclair State PhD Program in Clinical Psychology (applications due 12/1/26) Contact Information Director: Jeremy K.",
+      "url": "https://www.jeremyfoxlab.com/",
+      "id": "jeremy-fox-montclair-state-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "national-louis-university-psyd",
@@ -3719,7 +3974,22 @@
    ],
    "appInfoSourceUrl": "https://psychology.nova.edu/academics/doctoral/clinical-psychology/phd/admissions-requirements/index.html",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Christopher Layne",
+      "quote": "Dr Layne will accept (1-2) PhD students this coming (Fall 2027) year, and is especially interested in mentoring students with interests in one or more of the following areas: Test validation, including developing and app",
+      "url": "https://psychology.nova.edu/people/layne-christopher.html",
+      "id": "christopher-layne-nova-southeastern-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "nova-southeastern-university-psyd",
@@ -3922,7 +4192,36 @@
    ],
    "appInfoSourceUrl": "https://www.pacificu.edu/clinical-psychology-phd/admissions",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Cynthia E. Brown",
+      "quote": "Dr Brown is accepting PhD students for admission in the upcoming (2027-2028) academic year.",
+      "url": "https://www.pacificu.edu/about/directory/people/cynthia-e-brown-phd",
+      "id": "cynthia-e-brown-pacific-university"
+     },
+     {
+      "name": "Marshall T. Beauchamp",
+      "quote": "edu UC Box A-191 Campus Office Location HPC-2, Room 287 Content Dr Beauchamp is accepting PhD students for admission in the upcoming (2027/2028) academic year.",
+      "url": "https://www.pacificu.edu/about/directory/people/marshall-t-beauchamp-phd",
+      "id": "marshall-t-beauchamp-pacific-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Jenelle R. Shanley",
+      "quote": "edu Office Phone 503-352-6438 UC Box A-191 Campus Office Location HPC-2, Room 277 Areas I Teach Associated Areas of Study Clinical Psychology (PhD) Content Dr Shanley is accepting students for the upcoming academic year.",
+      "url": "https://www.pacificu.edu/about/directory/people/jenelle-r-shanley-phd",
+      "id": "jenelle-r-shanley-pacific-university",
+      "says": "yes"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "pacific-university-oregon-psyd",
@@ -4484,7 +4783,48 @@
    ],
    "appInfoSourceUrl": "https://www.slu.edu/arts-and-sciences/academics/degrees/graduate/psychology-clinical-phd.php",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Annie Garner",
+      "quote": "Labs and Facilities ADHD Lab Professor Garner is accepting applications for her laboratory in the fall 2027 academic year.",
+      "url": "https://www.slu.edu/arts-and-sciences/psychology/faculty/garner-annie.php",
+      "id": "annie-garner-saint-louis-university"
+     },
+     {
+      "name": "Kira Banks",
+      "quote": "Labs and Facilities Professor Banks is accepting applications for the Fall 2027 academic year.",
+      "url": "https://www.slu.edu/arts-and-sciences/psychology/faculty/banks-kira.php",
+      "id": "kira-banks-saint-louis-university"
+     },
+     {
+      "name": "Madeline Stenersen",
+      "quote": "Labs and Facilities Community Health Equity and Engagement Research Lab (CHEER Lab) Professor Stenersen is accepting applications for the fall 2027 academic year.",
+      "url": "https://www.slu.edu/arts-and-sciences/psychology/faculty/madeline-stenersen.php",
+      "id": "madeline-stenersen-saint-louis-university"
+     },
+     {
+      "name": "Renee Gilbert",
+      "quote": "Labs and Facilities GROWTH Lab Professor Gilbert is accepting applications for the fall 2027 academic year renee.",
+      "url": "https://www.slu.edu/arts-and-sciences/psychology/faculty/renee-gilbert.php",
+      "id": "renee-gilbert-saint-louis-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Laura Burch",
+      "quote": "sorder and eating behaviors, PTSD and traumatic stress, minority stress and well-being Professor Burch is not accepting applications but instead works with all graduate students in the clinical psychology program as part of clinical training.",
+      "url": "https://www.slu.edu/arts-and-sciences/psychology/faculty/laura-burch.php",
+      "id": "laura-burch-saint-louis-university",
+      "says": "no"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "sam-houston-state-university-phd",
@@ -4518,7 +4858,35 @@
     "on": "2026-09-18",
     "cycle": "Fall 2027"
    },
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Jaime L. Anderson",
+      "quote": "Doctoral Students Dr Anderson will be accepting applications for Fall 2026 (admission 2027).",
+      "url": "https://andersonapplab.weebly.com/join-the-lab.html",
+      "id": "jaime-l-anderson-sam-houston-state-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Kiana Cano",
+      "quote": "For Clinical Psychology doctoral program applicants: Dr Cano will not be reviewing applications for Fall 2027 admission.",
+      "url": "https://canolab.weebly.com/join-the-lab.html",
+      "id": "kiana-cano-sam-houston-state-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": [
+     {
+      "name": "Ryan Marek",
+      "names": "2025-2026",
+      "url": "https://marekpamslab.weebly.com/"
+     }
+    ]
+   }
   },
   {
    "id": "san-diego-state-university-uc-san-diego-phd",
@@ -4678,7 +5046,22 @@
    ],
    "appInfoSourceUrl": "https://www.smu.edu/dedman/academics/departments/psychology/graduate/clinicalpsych/faqs",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Frank He",
+      "quote": "Dr He will be accepting a graduate student for admission in Fall, 2027.",
+      "url": "https://people.smu.edu/qhe/",
+      "id": "frank-he-southern-methodist-university"
+     }
+    ],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "spalding-university-psyd",
@@ -4967,7 +5350,53 @@
    ],
    "appInfoSourceUrl": "https://www.depts.ttu.edu/psy/clinical/applicants.php",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Andrew Littlefield",
+      "quote": "in Psychological Statistics and Method Lab Website: Substance Use Disorders Studies (SUDS) Lab Dr Littlefield will be reviewing applications for the 2027-2028 class.",
+      "url": "https://www.depts.ttu.edu/psy/people/alittlefield/",
+      "id": "andrew-littlefield-texas-tech-university"
+     },
+     {
+      "name": "Caroline Cummings",
+      "quote": "D, University of Nevada, Reno Lab Website: Pediatric Health, Affect, and Biobehavioral Lab Dr Cummings will be reviewing applications for the 2027-2028 class.",
+      "url": "https://www.depts.ttu.edu/psy/people/ccummings/",
+      "id": "caroline-cummings-texas-tech-university"
+     },
+     {
+      "name": "Jason Van Allen",
+      "quote": "Child Psychology, University of Kansas Internship: Cincinnati Children's Hospital Medical Center Dr Van Allen will be reviewing applications for the incoming 2027-2028 class for applicants interested in working primarily with children/adolescents.",
+      "url": "https://www.depts.ttu.edu/psy/people/jvanallen/",
+      "id": "jason-van-allen-texas-tech-university"
+     },
+     {
+      "name": "Jonathan Singer",
+      "quote": "D, University of Nevada, Reno Lab Website: The GRILL Lab Dr Singer will be reviewing applications for the 2027-2028 class.",
+      "url": "https://www.depts.ttu.edu/psy/people/jsinger/",
+      "id": "jonathan-singer-texas-tech-university"
+     },
+     {
+      "name": "Sean Mitchell",
+      "quote": "com Dr Mitchell will be reviewing applications for the 2027-2028 class!",
+      "url": "https://www.depts.ttu.edu/psy/people/smitchell/",
+      "id": "sean-mitchell-texas-tech-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Sarah Victor",
+      "quote": "com Education: Stanford University (BA, 2008) University of British Columbia (MA, 2012) University of British Columbia (PhD, 2017) Dr Victor will not be reviewing applications for the 2027-2028 class.",
+      "url": "https://www.depts.ttu.edu/psy/people/svictor/",
+      "id": "sarah-victor-texas-tech-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "the-chicago-school-psyd",
@@ -5581,7 +6010,79 @@
    ],
    "appInfoSourceUrl": "https://psychology.ua.edu/graduate-studies/admissions/",
    "appInfoChecked": "2026-08-18",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Beverly Thorn",
+      "quote": "Resources Statistics Minor Neuroscience Minor Funding Alumni & Giving Alumni News Giving People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Not accepting students Beverly E.",
+      "url": "https://psychology.ua.edu/people/beverly-e-thorn/",
+      "id": "beverly-thorn-university-of-alabama-at-tuscaloosa",
+      "says": "no"
+     },
+     {
+      "name": "Bradley White",
+      "quote": "iversity Research Areas Disruptive behavior Development Impacts Interventions About Dr White is NOT currently accepting graduate students for the coming academic year Bradley A.",
+      "url": "https://psychology.ua.edu/people/bradley-white/",
+      "id": "bradley-white-university-of-alabama-at-tuscaloosa",
+      "says": "no"
+     },
+     {
+      "name": "Forrest Scogin Jr.",
+      "quote": "Resources Statistics Minor Neuroscience Minor Funding Alumni & Giving Alumni News Giving People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Not accepting students Forrest R.",
+      "url": "https://psychology.ua.edu/people/forrest-r-scogin-jr/",
+      "id": "forrest-scogin-jr-university-of-alabama-at-tuscaloosa",
+      "says": "no"
+     },
+     {
+      "name": "John Lochman",
+      "quote": "People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Not accepting students John Lochman Filter View All Faculty & Staff Faculty (60) Staff (19) Faculty Adjunct (7) Emeritus (15) Instructors (3) Professors",
+      "url": "https://psychology.ua.edu/people/john-lochman/",
+      "id": "john-lochman-university-of-alabama-at-tuscaloosa",
+      "says": "no"
+     },
+     {
+      "name": "Randall Salekin",
+      "quote": "Resources Statistics Minor Neuroscience Minor Funding Alumni & Giving Alumni News Giving People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Accepting graduate students Randall T.",
+      "url": "https://psychology.ua.edu/people/randall-t-salekin/",
+      "id": "randall-salekin-university-of-alabama-at-tuscaloosa",
+      "says": "yes"
+     },
+     {
+      "name": "Rebecca Allen",
+      "quote": "Resources Statistics Minor Neuroscience Minor Funding Alumni & Giving Alumni News Giving People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Accepting graduate students Rebecca S.",
+      "url": "https://psychology.ua.edu/people/rebecca-s-allen/",
+      "id": "rebecca-allen-university-of-alabama-at-tuscaloosa",
+      "says": "yes"
+     },
+     {
+      "name": "Sheila Black",
+      "quote": "Resources Statistics Minor Neuroscience Minor Funding Alumni & Giving Alumni News Giving People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Not accepting students Sheila R.",
+      "url": "https://psychology.ua.edu/people/sheila-r-black/",
+      "id": "sheila-black-university-of-alabama-at-tuscaloosa",
+      "says": "no"
+     },
+     {
+      "name": "Summer Braun",
+      "quote": "People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Accepting graduate students Summer Braun Filter View All Faculty & Staff Faculty (60) Staff (19) Faculty Adjunct (7) Emeritus (15) Instruct",
+      "url": "https://psychology.ua.edu/people/summer-braun/",
+      "id": "summer-braun-university-of-alabama-at-tuscaloosa",
+      "says": "yes"
+     },
+     {
+      "name": "Susan White",
+      "quote": "People All Faculty & Staff Graduate Students Main Office, Chair, Directors Directory Department of Psychology Accepting graduate students Susan White Filter View All Faculty & Staff Faculty (60) Staff (19) Faculty Adjunct (7) Emeritus (15) Instructo",
+      "url": "https://psychology.ua.edu/people/susan-white/",
+      "id": "susan-white-university-of-alabama-at-tuscaloosa",
+      "says": "yes"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "university-of-alaska-anchorage-phd",
@@ -5615,7 +6116,21 @@
    ],
    "appInfoSourceUrl": "https://www.uaa.alaska.edu/academics/college-of-arts-and-sciences/departments/psychology/academic-programs/graduate/phd/admission.cshtml",
    "appInfoChecked": "2026-08-18",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": [
+     {
+      "name": "Jennifer Poon",
+      "names": "Fall 2024",
+      "url": "https://www.uaa.alaska.edu/academics/college-of-arts-and-sciences/departments/psychology/faculty/poon.cshtml"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-arizona-phd",
@@ -6336,7 +6851,36 @@
    ],
    "appInfoSourceUrl": "https://catalog.uic.edu/gcat/colleges-schools/liberal-arts-sciences/psch/phd/",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [],
+    "earlierCycle": [
+     {
+      "name": "Loretta Hsueh",
+      "names": "Fall 2026",
+      "url": "https://psch.uic.edu/profiles/hsueh-loretta/"
+     },
+     {
+      "name": "Margaret Wardle",
+      "names": "Fall 2026",
+      "url": "https://psch.uic.edu/profiles/margaret-wardle/"
+     },
+     {
+      "name": "Michael Meinzer",
+      "names": "Fall 2026",
+      "url": "https://psch.uic.edu/profiles/meinzer-michael/"
+     },
+     {
+      "name": "Robin J. Mermelstein",
+      "names": "Fall 2026",
+      "url": "https://psch.uic.edu/profiles/mermelstein-robin-j/"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-illinois-at-urbana-champaign-phd",
@@ -6996,7 +7540,59 @@
    ],
    "appInfoSourceUrl": "https://www.umsl.edu/sswpbs/psychological-sciences/graduate-programs/clinical/admission.html",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Daphne Liu",
+      "quote": "Dr Liu will be accepting new graduate students in the Clinical Psychology Program for Fall 2027 .",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/liu-daphne.html",
+      "id": "daphne-liu-university-of-missouri-st-louis"
+     },
+     {
+      "name": "Emily Gerstein",
+      "quote": "Dr Gerstein will be accepting new graduate students in the Clinical Psychology Program for Fall 2027.",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/gerstein-emily.html",
+      "id": "emily-gerstein-university-of-missouri-st-louis"
+     },
+     {
+      "name": "Kamila White",
+      "quote": "Dr White will be accepting new graduate students in the Clinical Psychology Program for Fall 2027.",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/white-kamila.html",
+      "id": "kamila-white-university-of-missouri-st-louis"
+     },
+     {
+      "name": "Matthew Taylor",
+      "quote": "Dr Taylor will be accepting new graduate students in the Clinical Psychology Program for Fall 2027 .",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/taylor-matthew.html",
+      "id": "matthew-taylor-university-of-missouri-st-louis"
+     },
+     {
+      "name": "Rachel Wamser",
+      "quote": "Lab Website ( T rauma, H ope, R esiliency and I nterventions for V ictims of adverse E xperiences - THRIVE) Dr Wamser will be accepting new graduate students in the Clinical Psychology Program for Fall 2027.",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/wamser-rachel.html",
+      "id": "rachel-wamser-university-of-missouri-st-louis"
+     },
+     {
+      "name": "Rachel Winograd",
+      "quote": "s and disparities in access to substance use prevention, treatment, and recovery support services Dr Winograd will be accepting new graduate students in the Clinical Psychology Program for Fall 2027.",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/winograd-rachel.html",
+      "id": "rachel-winograd-university-of-missouri-st-louis"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Ann Steffen",
+      "quote": "Curriculum Vitae Laine et al Aging & Mental Health Band, Fitzpatrick & Steffen (2025) Note: Dr Steffen will not be accepting new doctoral students for Fall 2027.",
+      "url": "https://www.umsl.edu/sswpbs/psychological-sciences/directory/steffen-ann.html",
+      "id": "ann-steffen-university-of-missouri-st-louis"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "university-of-nebraska-lincoln-phd",
@@ -7071,7 +7667,39 @@
    ],
    "appInfoSourceUrl": "https://www.unlv.edu/psychology/graduateprograms/phd-clinical-admission",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Danielle Morabito",
+      "quote": "I look forward to reviewing graduate student applications and I consider all applications equally regardless of prior contact.",
+      "url": "https://threatlab.sites.unlv.edu/?page_id=33",
+      "id": "danielle-morabito-university-of-nevada-las-vegas",
+      "says": "yes"
+     }
+    ],
+    "earlierCycle": [
+     {
+      "name": "Brenna Renn",
+      "names": "Fall 2026",
+      "url": "https://treatment.sites.unlv.edu/"
+     },
+     {
+      "name": "Kara Christensen Pacella",
+      "names": "2023-2024",
+      "url": "https://www.unlv.edu/people/kara-pacella"
+     },
+     {
+      "name": "Samantha John",
+      "names": "2020-2021",
+      "url": "https://www.unlv.edu/people/samantha-e-john-phd"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-nevada-reno-phd",
@@ -7347,7 +7975,30 @@
     "on": "2026-09-18",
     "cycle": "Fall 2027"
    },
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [],
+    "noYear": [
+     {
+      "name": "Jennifer Hames",
+      "quote": "Dr Hames's primary role is clinical training; she does not admit graduate students.",
+      "url": "https://psychology.nd.edu/people/faculty/jennifer-hames",
+      "id": "jennifer-hames-university-of-notre-dame",
+      "says": "no"
+     },
+     {
+      "name": "Taylor Nicoletti",
+      "quote": "Dr Nicoletti’s primary role is clinical training and teaching; she does not admit graduate students.",
+      "url": "https://psychology.nd.edu/people/faculty/taylor-nicoletti",
+      "id": "taylor-nicoletti-university-of-notre-dame",
+      "says": "no"
+     }
+    ],
+    "earlierCycle": []
+   }
   },
   {
    "id": "university-of-oregon-phd",
@@ -7379,7 +8030,91 @@
    ],
    "appInfoSourceUrl": "https://naturalsciences.uoregon.edu/psychology/apply/graduate-admissions",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Lauren Forrest",
+      "quote": "I am planning to accept a new clinical psychology PhD student for Fall 2027 admission .",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/lnf",
+      "id": "lauren-forrest-university-of-oregon"
+     },
+     {
+      "name": "Melynda Casement",
+      "quote": "Dr Casement will be accepting new graduate students for Fall 2027 .",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/casement",
+      "id": "melynda-casement-university-of-oregon"
+     },
+     {
+      "name": "Sheila Crowell",
+      "quote": "Dr Crowell will be reviewing applications for a new graduate student for Fall 2027 .",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/crowell",
+      "id": "sheila-crowell-university-of-oregon"
+     },
+     {
+      "name": "Sunny Bai",
+      "quote": "Dr Bai will be admitting a clinical psychology doctoral student to be co-mentored with Dr Pfeifer .",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/sunnybai",
+      "id": "sunny-bai-university-of-oregon"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Blanche Wright",
+      "quote": "Unfortunately, Dr Wright is not accepting new doctoral students for Fall 2027 .",
+      "url": "https://cas.uoregon.edu/directory/psychology-faculty/all/bwright1",
+      "id": "blanche-wright-university-of-oregon"
+     },
+     {
+      "name": "Evelyn Cho",
+      "quote": "Dr Cho is not accepting new doctoral students for Fall 2027.",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/choe",
+      "id": "evelyn-cho-university-of-oregon"
+     },
+     {
+      "name": "Maureen Zalewski",
+      "quote": "Dr Zalewski is not accepting new graduate students for Fall 2027.",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/zalewski",
+      "id": "maureen-zalewski-university-of-oregon"
+     },
+     {
+      "name": "Tina Gupta",
+      "quote": "Dr Gupta is not accepting a doctoral student for Fall 2027 .",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/tig",
+      "id": "tina-gupta-university-of-oregon"
+     }
+    ],
+    "noYear": [
+     {
+      "name": "Ariel Williamson",
+      "quote": "Dr Williamson is not accepting new doctoral students for the current graduate admissions cycle.",
+      "url": "https://cas.uoregon.edu/directory/psychology-faculty/all/arielaw",
+      "id": "ariel-williamson-university-of-oregon",
+      "says": "no"
+     },
+     {
+      "name": "Elizabeth Skowron",
+      "quote": "Dr Skowron is no longer accepting new graduate students.",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/eskowron",
+      "id": "elizabeth-skowron-university-of-oregon",
+      "says": "no"
+     }
+    ],
+    "earlierCycle": [
+     {
+      "name": "Jennifer Ablow",
+      "names": "Fall 2026",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/jcablow"
+     },
+     {
+      "name": "Nicholas Allen",
+      "names": "Fall 2025",
+      "url": "https://cas.uoregon.edu/directory/psychology/all/nallen3"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-pennsylvania-phd",
@@ -7584,7 +8319,64 @@
    ],
    "appInfoSourceUrl": "https://www.sas.rochester.edu/psy/graduate/apply.html",
    "appInfoChecked": "2026-08-18",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Lisa Starr",
+      "quote": "edu Web Address Website Office Hours: By appointment Google Scholar Research Overview Professor Starr will be considering applications for PhD students for the 2027-2028 academic year, as well as applications for the MS Program.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/starr_lisa/index.html",
+      "id": "lisa-starr-university-of-rochester"
+     },
+     {
+      "name": "Liz Handley",
+      "quote": "edu Office Hours: By appointment Google Scholar Research Overview Professor Handley will be considering applications for PhD students for the 2027-2028 academic year, as well as applications for the MS Program.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/handley_elizabeth/index.html",
+      "id": "liz-handley-university-of-rochester"
+     },
+     {
+      "name": "Loisa Bennetto",
+      "quote": "edu Web Address Website Office Hours: By appointment Research Overview Professor Bennetto will be considering applications for PhD students for the 2027-2028 academic year.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/bennetto_loisa/index.html",
+      "id": "loisa-bennetto-university-of-rochester"
+     },
+     {
+      "name": "Ronald Rogge",
+      "quote": "edu Office Hours: By appointment Research Overview Professor Rogge will be considering applications for PhD students for the 2027-2028 academic year.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/rogge_ronald/index.html",
+      "id": "ronald-rogge-university-of-rochester"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Chad Shenk",
+      "quote": "edu Office Hours: By appointment Research Overview Dr Shenk will not be considering applications for PhD students for the 2027-2028 academic year but will be accepting applications for the MS Program.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/shenk-chad/index.html",
+      "id": "chad-shenk-university-of-rochester"
+     },
+     {
+      "name": "David Dodell-Feder",
+      "quote": "edu Web Address Website Office Hours: N/A Research Overview Dr Dodell-Feder will not be considering applications for PhD students for the 2027-2028 academic year but will be accepting applications for the MS Program.",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/dodellfeder_david/index.html",
+      "id": "david-dodell-feder-university-of-rochester"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": [
+     {
+      "name": "Christie Petrenko",
+      "names": "2026-2027 academic year",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/petrenko_christie/index.html"
+     },
+     {
+      "name": "Sheree Toth",
+      "names": "2026-2027 academic year",
+      "url": "https://www.sas.rochester.edu/psy/people/faculty/toth_sheree/index.html"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-san-francisco-psyd",
@@ -7916,7 +8708,29 @@
    ],
    "appInfoSourceUrl": "https://utulsa.edu/academics/arts/academics/departments/psychology/clinical-grad/",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Nicki Aubuchon-Endsley",
+      "quote": "1037/rmh0000288 Student Opportunities Dr Aubuchon-Endsley will be accepting a graduate student for 2027-2028.",
+      "url": "https://sites.utulsa.edu/perinatal-psychobiology/",
+      "id": "nicki-aubuchon-endsley-university-of-tulsa"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Lisa DeMarni Cromer",
+      "quote": "RTA Research Lab Study of the Prevention, Adjustment, and Resilience to Trauma and Adversity Dr Cromer is not reviewing applications for graduate students for Fall 2027.",
+      "url": "https://sites.utulsa.edu/sparta/",
+      "id": "lisa-demarni-cromer-university-of-tulsa"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "university-of-utah-phd",
@@ -7947,7 +8761,70 @@
    ],
    "appInfoSourceUrl": "https://psych.utah.edu/graduate/",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [],
+    "notAccepting": [
+     {
+      "name": "Brian Baucom",
+      "quote": "I will not be accepting applications from potential graduates who would start in Fall, 2027.",
+      "url": "https://psych.utah.edu/people/faculty/baucom-brian.php",
+      "id": "brian-baucom-university-of-utah"
+     },
+     {
+      "name": "Matthew Euler",
+      "quote": "Opportunities for Students Dr Euler will NOT be reviewing applications for the current admissions cycle (entering class of Fall 2027) We recognize that applying to graduate school is a challenging and uncertain process.",
+      "url": "https://psych.utah.edu/people/faculty/euler-matthew.php",
+      "id": "matthew-euler-university-of-utah"
+     },
+     {
+      "name": "Yana Suchy",
+      "quote": "Opportunities For Students Graduate Study I will NOT be recruiting graduate students for Fall 2026 and beyond.",
+      "url": "https://psych.utah.edu/people/faculty/suchy-yana.php",
+      "id": "yana-suchy-university-of-utah"
+     }
+    ],
+    "noYear": [
+     {
+      "name": "Katherine J.W. Baucom",
+      "quote": "edu Opportunities for Students I WILL be reviewing Clinical area PhD student applications this admissions cycle (i.",
+      "url": "https://psych.utah.edu/people/faculty/baucom-katherine.php",
+      "id": "katherine-jw-baucom-university-of-utah",
+      "says": "yes"
+     },
+     {
+      "name": "Patricia K. Kerig",
+      "quote": "I am not currently recruiting new graduate students.",
+      "url": "https://psych.utah.edu/people/faculty/kerig-patricia.php",
+      "id": "patricia-k-kerig-university-of-utah",
+      "says": "no"
+     }
+    ],
+    "earlierCycle": [
+     {
+      "name": "Alyssa Palmer",
+      "names": "Fall 2026",
+      "url": "https://psych.utah.edu/people/faculty/palmer-alyssa.php"
+     },
+     {
+      "name": "Anu Asnaani",
+      "names": "2025-2026",
+      "url": "https://psych.utah.edu/people/faculty/asnaani-anu.php"
+     },
+     {
+      "name": "Ashley L. Ware",
+      "names": "Fall 2025",
+      "url": "https://psych.utah.edu/people/faculty/ashley-ware.php"
+     },
+     {
+      "name": "Michael Himle",
+      "names": "2022 application",
+      "url": "https://psych.utah.edu/people/faculty/himle-michael.php"
+     }
+    ]
+   }
   },
   {
    "id": "university-of-vermont-phd",
@@ -8226,7 +9103,83 @@
    ],
    "appInfoSourceUrl": "https://www.vanderbilt.edu/psychological_sciences/graduate/prospective/apply.php",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Antonia Kaczkurkin",
+      "quote": "Archer (Graduate Student) Yulan Chen (Graduate Student) Ashna Ramiah (Graduate Student) May be interested in accepting new graduate students for Fall 2027 Societies American Psychological Association, Division 2: The Society for the Teaching of Psy",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/antonia-kaczkurkin",
+      "id": "antonia-kaczkurkin-vanderbilt-university"
+     },
+     {
+      "name": "Ashley Watts",
+      "quote": "duate Student) Adon Rosen (Post Doctoral Fellow) Isabella Jackson (Graduate Student) Definitely interested in accepting new graduate students for Fall 2027 Societies Society for Research in Psychopathology Research Society on Alcohol Association for",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/ashley-watts",
+      "id": "ashley-watts-vanderbilt-university"
+     },
+     {
+      "name": "Bruce Compas",
+      "quote": "iegio (Graduate Student) Ashley Anil (Graduate Student) Skyler Hughes (Graduate Student) May be interested in accepting new graduate students for Fall 2027 Societies Society for Research in Child Development Association for Behavioral and Cognitive",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/bruce-compas",
+      "id": "bruce-compas-vanderbilt-university"
+     },
+     {
+      "name": "Bunmi O. Olatunji",
+      "quote": "dvising Alexandra Adamis (Graduate Student) Jessica Szu-Chi Cheng (Graduate Student) Definitely interested in accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research St",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/bunmi-olatunji",
+      "id": "bunmi-o-olatunji-vanderbilt-university"
+     },
+     {
+      "name": "Jonathan Schaefer",
+      "quote": "ya Brand (Graduate Student) Ankita Mohan (Graduate Student) Ali Sloan (Graduate Student) May be interested in accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research St",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/jonathan-schaefer",
+      "id": "jonathan-schaefer-vanderbilt-university"
+     },
+     {
+      "name": "Kathryn L. Humphreys",
+      "quote": ") Julia Garon-Bissonnette (Post Doctoral Fellow) Linhao Zhang (Post Doctoral Fellow) Definitely interested in accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research St",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/kathryn-humphreys",
+      "id": "kathryn-l-humphreys-vanderbilt-university"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Autumn Kujawa",
+      "quote": "Yinru Long (Graduate Student) Rachel Marlowe (Graduate Student) Sarah Woronko (Graduate Student) Will not be accepting new graduate students for Fall 2027 Societies Anxiety and Depression Association of America Society for Research in Psychopatholo",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/autumn-kujawa",
+      "id": "autumn-kujawa-vanderbilt-university"
+     },
+     {
+      "name": "David G. Schlundt",
+      "quote": "sy 268 Health Psychology Psy 115F The Psychology of Eating Disorders Psy 208 Quantitative methods Will not be accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research St",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/david-schlundt",
+      "id": "david-g-schlundt-vanderbilt-university"
+     },
+     {
+      "name": "Elisabeth Dykens",
+      "quote": "nt Courses PSY2100: Issues in Developmental Disabilities Advising Abigail Snow (Graduate Student) Will not be accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research St",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/elisabeth-dykens",
+      "id": "elisabeth-dykens-vanderbilt-university"
+     },
+     {
+      "name": "Sohee Park",
+      "quote": "Lebovitz (Graduate Student) Francesca de Marneffe (Graduate Student) Ziqi Wang (Graduate Student) Will not be accepting new graduate students for Fall 2027 Societies - Fellow, Association for Psychological Science - President Elect, Society for Rese",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/sohee-park",
+      "id": "sohee-park-vanderbilt-university"
+     },
+     {
+      "name": "Steven D. Hollon",
+      "quote": "Curriculum Vitae Will not be accepting new graduate students for Fall 2027 Quick Links Faculty/Staff Openings PhD in Psychological Sciences Participate in a Research Study Getting Research Experience Community and Belonging How to Apply D",
+      "url": "https://www.vanderbilt.edu/psychological_sciences/bio/steven-hollon",
+      "id": "steven-d-hollon-vanderbilt-university"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "virginia-commonwealth-university-phd",
@@ -9186,7 +10139,29 @@
    ],
    "appInfoSourceUrl": "https://bbs.utdallas.edu/departments/psychology/graduate-programs/psychology-phd/",
    "appInfoChecked": "2026-08-17",
-   "verified": "2026-11-03"
+   "verified": "2026-11-03",
+   "facultyStatements": {
+    "read": "2026-12-08",
+    "source": "each faculty member's own university or lab page",
+    "accepting": [
+     {
+      "name": "Stacie Warren",
+      "quote": "Training Opportunities Dr Warren is accepting PhD applications for the 2026-2027 cycle.",
+      "url": "https://labs.utdallas.edu/cnanlab/",
+      "id": "stacie-warren-university-of-texas-at-dallas"
+     }
+    ],
+    "notAccepting": [
+     {
+      "name": "Jerillyn Kent",
+      "quote": "Dr Kent will not be reviewing doctoral program applications for the 2026-2027 admissions cycle.",
+      "url": "https://labs.utdallas.edu/actnlab/",
+      "id": "jerillyn-kent-university-of-texas-at-dallas"
+     }
+    ],
+    "noYear": [],
+    "earlierCycle": []
+   }
   },
   {
    "id": "university-of-missouri-phd",
