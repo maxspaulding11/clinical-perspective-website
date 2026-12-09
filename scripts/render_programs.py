@@ -305,6 +305,16 @@ def program_jsonld(p, base_url, fmt_date):
         else:
             a = (f"The {cycle} list is published and no faculty on it are "
                  f"accepting.")
+    elif p["status"] == "pending" and (p.get("facultyStatements") or {}).get("accepting"):
+        # The program publishes no list, but its faculty answer on their own
+        # pages. Saying only "not yet published" told applicants there was
+        # nothing to find, when LSU had seven saying yes.
+        fs = p["facultyStatements"]
+        n, k = len(fs["accepting"]), len(fs.get("notAccepting") or [])
+        a = (f"The program publishes no list, but {n} faculty say on their own "
+             f"pages that they are accepting new doctoral students for {cycle}"
+             + (f", and {k} that they are not" if k else "")
+             + f". Their pages were read {fmt_date(fs['read'])}.")
     elif p["status"] == "pending":
         a = (f"The program has not yet published which faculty are accepting "
              f"students for {cycle}.")
@@ -315,8 +325,14 @@ def program_jsonld(p, base_url, fmt_date):
         a = f"This program is not accepting applications for {cycle}."
     else:
         a = "We have not checked this program for this cycle yet."
-    if p.get("checked"):
-        a += f" Last checked {fmt_date(p['checked'])}."
+    # `verified`, not `checked`: the date the program's page was last READ,
+    # which is what "last checked" means to anyone reading it. `checked` is
+    # when the entry was last edited, and stopped moving in September for most
+    # programs -- the tracker and the program cards were fixed for this in
+    # December 2026, and this answer was missed.
+    seen = p.get("verified") or p.get("checked")
+    if seen:
+        a += f" The program's page was last checked {fmt_date(seen)}."
     q.append({"@type": "Question",
               "name": f"Is {p['school']} {p['program']} accepting students "
                       f"for {cycle}?",
@@ -362,6 +378,23 @@ def program_jsonld(p, base_url, fmt_date):
             if p.get("checked"):
                 person["description"] += f" Last checked {fmt_date(p['checked'])}."
             people.append(person)
+    # Faculty who say so on their OWN page, for a program with no list. The
+    # description names that source -- "Listed by <school>" would be untrue --
+    # and sameAs points at the page the statement is on. Accepting only, for
+    # the same reason as above.
+    if p["status"] == "pending":
+        fs = p.get("facultyStatements") or {}
+        for x in fs.get("accepting") or []:
+            people.append({
+                "@type": "Person",
+                "name": x["name"],
+                "affiliation": {"@type": "CollegeOrUniversity",
+                                "name": p["school"], "url": p.get("url") or ""},
+                "sameAs": x["url"],
+                "description": (f"Says on their own page that they are accepting new "
+                                f"doctoral students for {cycle}. Read "
+                                f"{fmt_date(fs['read'])}."),
+            })
 
     graph = [prog, *people, {"@type": "FAQPage", "mainEntity": q},
              {"@type": "BreadcrumbList", "itemListElement": [
@@ -383,6 +416,11 @@ def program_page(p, siblings, base_url, header, footer, fmt_date, has_state):
         desc = (f"{n} faculty in {p['school']}'s {p['program']} are accepting "
                 f"doctoral students for {cycle}, quoted from the program's own "
                 f"page. Deadline, fee and requirements included.")
+    elif p["status"] == "pending" and (p.get("facultyStatements") or {}).get("accepting"):
+        desc = (f"{p['school']}'s {p['program']} publishes no list, but "
+                f"{len(p['facultyStatements']['accepting'])} faculty say on their own "
+                f"pages they are accepting doctoral students for {cycle}. Deadline, "
+                f"fee and requirements included.")
     else:
         desc = (f"Whether {p['school']}'s {p['program']} is accepting doctoral "
                 f"students for {cycle} — {STATUS_LABEL.get(p['status'], '').lower()}"
@@ -399,7 +437,9 @@ def program_page(p, siblings, base_url, header, footer, fmt_date, has_state):
              + render_tracker.name_list(p.get("maybe"), "maybe",
                                         "Undecided — contact directly")
              + render_tracker.name_list(p.get("notAccepting"), "no",
-                                        "Not accepting this cycle"))
+                                        "Not accepting this cycle")
+             # Same block as the tracker, so the two pages cannot disagree.
+             + render_tracker.faculty_said(p))
     names_html = (f'<section class="guide-section"><h2>Faculty</h2>{names}'
                   f'{quote}</section>' if names or quote else "")
 
@@ -433,6 +473,7 @@ def program_page(p, siblings, base_url, header, footer, fmt_date, has_state):
 
     badge = (f'<span class="fac-badge posted">{n} accepting</span>'
              if p["status"] == "posted" and n else
+             (p["status"] == "pending" and render_tracker.faculty_badge(p)) or
              f'<span class="fac-badge {e(p["status"])}">'
              f'{e(STATUS_LABEL.get(p["status"], ""))}</span>')
     pcsas = (' &middot; <span class="fac-pcsas" title="Accredited by the '
@@ -536,6 +577,7 @@ def state_page(code, rows, base_url, header, footer, fmt_date, updated):
         n = len(p.get("accepting") or [])
         badge = (f'<span class="fac-badge posted">{n} accepting</span>'
                  if p["status"] == "posted" and n else
+                 (p["status"] == "pending" and render_tracker.faculty_badge(p)) or
                  f'<span class="fac-badge {e(p["status"])}">'
                  f'{e(STATUS_LABEL.get(p["status"], ""))}</span>')
         dl = (f'<span class="prog-row-dl">Deadline '

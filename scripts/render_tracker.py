@@ -328,8 +328,78 @@ def freshness(p):
     return f'<span class="fac-checked">Checked {e(c or v)}</span>'
 
 
+def _ejs(s):
+    """Escape exactly as js/faculty.js's esc() does: & < > and ", not '.
+
+    html.escape also turns ' into &#x27;. Both render the same, but the block
+    below is written twice -- here and in facultySaid() in the script -- and
+    keeping them byte-identical is what lets that be checked mechanically
+    rather than by eye.
+    """
+    return html.escape(str(s if s is not None else ""), quote=False).replace('"', "&quot;")
+
+
+FS_GROUPS = (("accepting", "yes", "Accepting students", None),
+             ("notAccepting", "no", "Not accepting this cycle", None),
+             ("noYear", "undated", "Says accepting, but names no year", "yes"),
+             ("noYear", "undated", "Says not accepting, but names no year", "no"))
+
+
+def faculty_said(p):
+    """What faculty say on their own pages, for a program that publishes no list.
+
+    The deep sweep of faculty pages in December 2026 found that 19 programs
+    labelled "No list published" do answer the question -- faculty by faculty,
+    on their own profile or lab site. LSU had seven saying they were accepting
+    for Fall 2027. Each name links to the page it came from, with the exact
+    sentence as its tooltip, because this is a different kind of source from a
+    program's own list and the reader should be able to see that.
+
+    Twin of facultySaid() in js/faculty.js: the list is rebuilt on the first
+    keystroke in the filter, so anything only the pre-render knows about
+    disappears then. Verified byte-identical.
+    """
+    fs = p.get("facultyStatements")
+    if not fs or p.get("status") != "pending":
+        return ""
+    out = ""
+    for key, cls, label, says in FS_GROUPS:
+        people = [x for x in fs.get(key) or [] if says is None or x.get("says") == says]
+        if not people:
+            continue
+        lis = "".join(
+            f'<li class="{cls}"><a href="{_ejs(x["url"])}" target="_blank" rel="noopener" '
+            f'title="{_ejs(x["quote"])}">{_ejs(x["name"])}</a></li>' for x in people)
+        out += (f'<div class="fac-group"><p class="fac-group-label {cls}">{label}</p>'
+                f'<ul class="fac-names">{lis}</ul></div>')
+    stale = len(fs.get("earlierCycle") or [])
+    if not out and not stale:
+        return ""
+    head = ("" if not out else
+            '<p class="fac-said-head">This program publishes no list. These faculty say '
+            f'so on their own pages, read {_ejs(fs.get("read", ""))}:</p>')
+    tail = ("" if not stale else
+            f'<p class="fac-said-stale">{stale} faculty '
+            f'{"page here still describes" if stale == 1 else "pages here still describe"} '
+            'an earlier admissions cycle.</p>')
+    return f'<div class="fac-said">{head}{out}{tail}</div>'
+
+
+def faculty_badge(p):
+    """The status badge for a program whose faculty answer individually."""
+    fs = p.get("facultyStatements") or {}
+    n = len(fs.get("accepting") or [])
+    if not (n or fs.get("notAccepting") or fs.get("noYear")):
+        return None
+    text = f"{n} accepting" if n else "Stated by faculty"
+    return ('<span class="fac-badge faculty" title="Said on faculty members&#39; own '
+            f'pages. This program publishes no list.">{text}</span>')
+
+
 def card(p):
-    if p["status"] == "posted":
+    if p["status"] == "pending" and faculty_badge(p):
+        badge = faculty_badge(p)
+    elif p["status"] == "posted":
         n = len(p.get("accepting") or [])
         m = len(p.get("maybe") or [])
         # "0 accepting" beside six names listed as considering applications is
@@ -375,6 +445,7 @@ def card(p):
         + name_list(p.get("accepting"), "yes", "Accepting students")
         + name_list(p.get("maybe"), "maybe", "Undecided — contact directly")
         + name_list(p.get("notAccepting"), "no", "Not accepting this cycle")
+        + faculty_said(p)
         + note + quote
         + '<div class="fac-foot">'
         f'<a href="../programs/{e(p["id"])}.html">Full entry →</a>'

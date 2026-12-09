@@ -216,9 +216,59 @@
     return '<span class="fac-checked">Checked ' + esc(p.checked || p.verified) + '</span>';
   }
 
+  // Twin of faculty_said() / faculty_badge() in scripts/render_tracker.py.
+  // For a program that publishes no list, what its faculty say on their own
+  // pages -- found by the December 2026 deep sweep, which showed 19 programs
+  // labelled "No list published" did answer, faculty by faculty. Byte-identical
+  // to the pre-render, or this block would vanish on the first keystroke.
+  const FS_GROUPS = [
+    ['accepting', 'yes', 'Accepting students', null],
+    ['notAccepting', 'no', 'Not accepting this cycle', null],
+    ['noYear', 'undated', 'Says accepting, but names no year', 'yes'],
+    ['noYear', 'undated', 'Says not accepting, but names no year', 'no']
+  ];
+
+  function facultySaid(p) {
+    const fs = p.facultyStatements;
+    if (!fs || p.status !== 'pending') return '';
+    let out = '';
+    FS_GROUPS.forEach(([key, cls, label, says]) => {
+      const people = (fs[key] || []).filter(x => says === null || x.says === says);
+      if (!people.length) return;
+      out += '<div class="fac-group"><p class="fac-group-label ' + cls + '">' + label + '</p>' +
+        '<ul class="fac-names">' +
+        people.map(x => '<li class="' + cls + '"><a href="' + esc(x.url) +
+          '" target="_blank" rel="noopener" title="' + esc(x.quote) + '">' +
+          esc(x.name) + '</a></li>').join('') +
+        '</ul></div>';
+    });
+    const stale = (fs.earlierCycle || []).length;
+    if (!out && !stale) return '';
+    const head = !out ? '' :
+      '<p class="fac-said-head">This program publishes no list. These faculty say ' +
+      'so on their own pages, read ' + esc(fs.read || '') + ':</p>';
+    const tail = !stale ? '' :
+      '<p class="fac-said-stale">' + stale + ' faculty ' +
+      (stale === 1 ? 'page here still describes' : 'pages here still describe') +
+      ' an earlier admissions cycle.</p>';
+    return '<div class="fac-said">' + head + out + tail + '</div>';
+  }
+
+  function facultyBadge(p) {
+    const fs = p.facultyStatements || {};
+    const n = (fs.accepting || []).length;
+    if (!(n || (fs.notAccepting || []).length || (fs.noYear || []).length)) return null;
+    return '<span class="fac-badge faculty" title="Said on faculty members&#39; own ' +
+      'pages. This program publishes no list.">' +
+      (n ? n + ' accepting' : 'Stated by faculty') + '</span>';
+  }
+
   function card(p) {
     const count = (p.accepting || []).length;
-    const badge = p.status === 'posted'
+    const fbadge = p.status === 'pending' ? facultyBadge(p) : null;
+    const badge = fbadge
+      ? fbadge
+      : p.status === 'posted'
       ? '<span class="fac-badge posted">' + count + ' accepting</span>'
       : '<span class="fac-badge ' + p.status + '">' + statusLabel(p) + '</span>';
 
@@ -238,6 +288,7 @@
       nameList(p.accepting, 'yes', 'Accepting students', p) +
       nameList(p.maybe, 'maybe', 'Undecided — contact directly', p) +
       nameList(p.notAccepting, 'no', 'Not accepting this cycle', p) +
+      facultySaid(p) +
       (p.note ? '<p class="fac-note">' + esc(p.note) + '</p>' : '') +
       (p.sourceQuote
         ? '<p class="fac-quote">“' + esc(p.sourceQuote) + '”</p>'

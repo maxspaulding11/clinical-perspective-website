@@ -2923,3 +2923,24 @@ a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   .season-notice { padding: 16px 18px; }
 }
+
+/* ---- what faculty say on their own pages (scripts/apply_deep.py) ---- */
+/* A different kind of source from a program's list, and the styling says so:
+   a dashed teal border around the block, and the badge in the same teal, so a
+   reader scanning the tracker can tell "the program published this" from
+   "individual faculty said this" without reading a word. */
+.fac-badge.faculty { background: rgba(31,111,120,0.12); color: #1f6f78; }
+.fac-said {
+  margin: 12px 0 4px;
+  padding: 10px 12px 4px;
+  border: 1px dashed rgba(31,111,120,0.45);
+  border-radius: 8px;
+}
+.fac-said-head { font-size: 0.82rem; color: #1f6f78; margin: 0 0 8px; line-height: 1.5; }
+.fac-said-stale { font-size: 0.8rem; color: var(--ink-soft); margin: 4px 0 8px; font-style: italic; }
+/* Names here are links to the page each one came from; the chip colour still
+   carries yes / no, so the link only needs to be recognisable on hover. */
+.fac-said .fac-names a { color: inherit; text-decoration: none; }
+.fac-said .fac-names a:hover { text-decoration: underline; }
+.fac-group-label.undated { color: #6b6257; }
+.fac-names li.undated { background: var(--cream); border-color: var(--rule); color: var(--ink); }

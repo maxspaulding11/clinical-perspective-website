@@ -68,7 +68,7 @@ def eligible(p, dead_urls):
     return url not in dead_urls
 
 
-def person_jsonld(p, prog, status, base_url):
+def person_jsonld(p, prog, status, base_url, own=None):
     """The Person, with their interests as knowsAbout.
 
     sameAs is the university's own page for them, which is the claim that
@@ -89,7 +89,13 @@ def person_jsonld(p, prog, status, base_url):
     }
     if p.get("url"):
         node["sameAs"] = p["url"]
-    if status and prog:
+    if own and prog:
+        cycle = prog.get("cycle") or "this cycle"
+        verb = ("is accepting new doctoral students" if own["status"] == "accepting"
+                else "is not accepting new doctoral students")
+        node["description"] = (f"{p['name']} {verb} for {cycle}, according to their own "
+                               f"page, read {own['read']}: \"{own['quote']}\"")
+    elif status and prog:
         cycle = prog.get("cycle") or "this cycle"
         desc = f"{p['name']} {SAYS[status]} for {cycle} at {p['school']}."
         if prog.get("checked"):
@@ -108,11 +114,25 @@ def person_jsonld(p, prog, status, base_url):
                      "item": f"{base_url}/faculty/{p['id']}.html"}]}]}
 
 
-def status_block(p, prog, status, program_id):
+def status_block(p, prog, status, program_id, own=None):
     """What the tracker currently says, or an honest admission that it does
     not say anything yet. Never silence: a page about a professor that says
     nothing about the one question this site exists to answer is a page that
-    looks broken."""
+    looks broken.
+
+    `own` is a statement from the professor's OWN page, for a program that
+    publishes no list. It says where it came from, quotes it and links to it,
+    because "read from the program's own page" would be untrue there.
+    """
+    if own and prog:
+        cycle = e(prog.get("cycle") or "this cycle")
+        label = ("Accepting students" if own["status"] == "accepting"
+                 else "Not accepting this cycle")
+        cls = "is-accepting" if own["status"] == "accepting" else "is-not-accepting"
+        return (f'<p class="fac-page-status {cls}"><strong>{label}</strong> for {cycle}. '
+                f'{e(p["name"])} says so on their own page, read {e(own["read"])}: '
+                f'&ldquo;{e(own["quote"])}&rdquo; '
+                f'<a href="{e(own["url"])}" target="_blank" rel="noopener">Source &nearr;</a></p>')
     if status and prog:
         cycle = e(prog.get("cycle") or "this cycle")
         label = {"accepting": "Accepting students",
@@ -174,6 +194,7 @@ def render(*, base_url, header, footer):
         dead_urls = {u for u, s in cache.get("urls", {}).items() if s in DEAD}
 
     status_of = render_professors.status_index(programs, star_map)
+    own_of = render_professors.faculty_stated_index(programs)
     prog_by_key = {(x["school"], x["program"]): x for x in programs}
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -190,6 +211,7 @@ def render(*, base_url, header, footer):
         prog = prog_by_key.get((p["school"], p["program"]))
         program_id = prog["id"] if prog else ""
         status = status_of.get(p["id"])
+        own = own_of.get(p["id"])
         interests = list(p.get("interests") or [])
 
         description = (f"{p['name']} researches "
@@ -208,7 +230,7 @@ def render(*, base_url, header, footer):
 <html lang="en">
 <head>
 {head(p, description, base_url,
-      ldjson.dumps(person_jsonld(p, prog, status, base_url)))}
+      ldjson.dumps(person_jsonld(p, prog, status, base_url, own)))}
 </head>
 <body>
 
@@ -229,7 +251,7 @@ def render(*, base_url, header, footer):
         <p>{prog_link}{f' &middot; {e(p["state"])}' if p.get("state") else ''}</p>
       </div>
 
-      {status_block(p, prog, status, program_id)}
+      {status_block(p, prog, status, program_id, own)}
 
       <h2>Research interests</h2>
       <p class="fac-page-note">Quoted or closely paraphrased from

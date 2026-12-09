@@ -119,10 +119,45 @@ def status_index(programs, star_map):
     return out
 
 
-def badge(p, prog, status):
-    """Byte-for-byte what acceptingBadge() produced in the browser."""
+def faculty_stated_index(programs):
+    """professor id -> what they say on their OWN page, for programs with no list.
+
+    Kept apart from status_index because the source is different: these come
+    from a faculty member's own profile or lab site, found by deep_sweep.py,
+    not from a list the program published. Only statements naming the cycle
+    are here -- an undated "accepting students" is shown on the tracker but
+    never turned into an "Accepting this cycle" badge, because it does not
+    say which cycle.
+    """
+    out = {}
+    for rec in programs:
+        fs = rec.get("facultyStatements")
+        if rec.get("status") != "pending" or not fs:
+            continue
+        for field, status in (("accepting", "accepting"), ("notAccepting", "not-accepting")):
+            for x in fs.get(field) or []:
+                if x.get("id"):
+                    out[x["id"]] = {"status": status, "quote": x["quote"],
+                                    "url": x["url"], "read": fs.get("read", "")}
+    return out
+
+
+def badge(p, prog, status, own=None):
+    """Byte-for-byte what acceptingBadge() produced in the browser.
+
+    `own` is set when the answer comes from the professor's own page rather
+    than a program list; the badge then says so in its tooltip.
+    """
     if not prog:
         return ""
+    if own:
+        tip = f'Says so on their own page, read {e(own["read"])}'
+        if own["status"] == "accepting":
+            return ('<span class="fac-check" '
+                    f'title="{tip}" aria-label="Accepting doctoral students this cycle">'
+                    '&#10003;</span>'
+                    f'<span class="fac-badge faculty" title="{tip}">Accepting this cycle</span>')
+        return f'<span class="fac-badge closed" title="{tip}">Not accepting this cycle</span>'
     if prog.get("status") != "posted":
         label = STATUS_LABEL.get(prog.get("status"))
         return (f'<span class="fac-badge {e(prog["status"])}">{label}</span>'
@@ -141,7 +176,7 @@ def badge(p, prog, status):
     return ""
 
 
-def full_card(p, program_id, prog=None, status=None, has_page=False):
+def full_card(p, program_id, prog=None, status=None, has_page=False, own=None):
     """The complete card.
 
     This used to have a twin, cardInner() in js/professor-search.js, and the
@@ -178,7 +213,7 @@ def full_card(p, program_id, prog=None, status=None, has_page=False):
         f'<h3>{e(p["name"])}</h3>'
         f'<p class="fac-sub">{sub}</p>'
         '</div>'
-        f'<div class="fac-head-right">{star}{badge(p, prog, status)}</div>'
+        f'<div class="fac-head-right">{star}{badge(p, prog, status, own)}</div>'
         '</div>'
         f'<ul class="prof-interests">{interests}</ul>'
         '<div class="fac-foot">'
@@ -251,6 +286,7 @@ def render(faculty_pages=frozenset()):
     star_map = json.load(open(STARMAP, encoding="utf-8")).get("map", {})
     by_school_program = {(r["school"], r["program"]): r for r in programs}
     status_by_prof = status_index(programs, star_map)
+    own_by_prof = faculty_stated_index(programs)
 
     cards, linked, full, badged = [], 0, 0, 0
     for i, p in enumerate(professors):
@@ -258,11 +294,12 @@ def render(faculty_pages=frozenset()):
         linked += bool(pid)
         prog = by_school_program.get((p["school"], p["program"]))
         status = status_by_prof.get(p["id"])
+        own = own_by_prof.get(p["id"])
         if FULL_CARDS is None or i < FULL_CARDS:
             full += 1
-            badged += bool(badge(p, prog, status))
+            badged += bool(badge(p, prog, status, own))
             cards.append(full_card(p, pid, prog, status,
-                                   p["id"] in faculty_pages))
+                                   p["id"] in faculty_pages, own))
         else:
             cards.append(card(p, pid))
 
