@@ -1,7 +1,7 @@
 # Deep sweep — open work
 
 State as of 2026-12-08. `python scripts/deep_sweep.py --all` reads every
-faculty page in the field (2,668) in about five minutes; findings are written
+faculty page in the field (2,668) in about ten minutes; findings are written
 to `../Tracker Snapshots/deep/`, outside the repo, because they contain text
 copied from university pages. Anyone without that folder can regenerate it by
 re-running the sweep.
@@ -21,30 +21,29 @@ backslash on the way and lands in the file as an invisible backspace (0x08),
 silently disabling the pattern. Check with
 `sum(open(f,'rb').read().count(bytes([c])) for c in (7,8,12)) == 0`.
 
-## Reader errors found in the first --all audit
+## Where it stands
 
-1. Field labels read as answers: "Accepting Students: Not at this time" (URI,
-   7 false disagreements); "Accepting Graduate Students Yes/No" (Pitt) — read
-   the Yes/No; "Accepting students in <area>" (Virginia Tech); "Accepting RA's".
-2. A statement about a different named person credited to this one (Loyola:
-   "Dr Conley…" on a colleague's page; Rutgers Altman got Farris's line).
-3. Generic list headers read as personal: "Faculty members who… are noted
-   below" (Rowan), "all core faculty are" (Hofstra).
-4. Navigation and menus: "Faculty Recruiting Graduate Students" (Colorado,
-   Wisconsin, ~20 at Georgia State), UNT "Quicklinks", OSU, WSU,
-   Purdue "Seeking Participants" (study recruitment).
-5. Recruiting for another program is a no for clinical: Indiana Kennedy "(Not
-   recruiting Clinical Area applicants)", Pitt Alvarez "Biological and Health
-   program only".
-6. Kent State Q&A: "Does Dr X plan to recruit … for Fall 2027?" followed by
-   the answer — the "?" sits beyond the 40 characters checked.
+Three audits of the whole-field run, each fixed and re-run (93 test cases).
+Faculty pages that name Fall 2027 now disagree with their program's published
+list in 1 case of 118 (was 14 after the first run). That one is real:
 
-## To verify by hand before reporting
+- **Indiana, Ehren Newman** — the Clinical Science Faculty page says
+  "Reviewing graduate applications for Fall 2027"; his own directory profile
+  says "Not accepting graduate students for Fall 2027". Both live 2026-12-08.
 
-Possible genuine conflicts between a program's list and its own professor's
-page: Indiana's Ehren Newman, Kentucky's Jessica Burris, UC's Jason Schiffman.
+Kentucky's Burris and Irvine's Schiffman turned out to be reader errors.
+Rosalind Franklin's Rachael Ellison is "conflicting" because her page itself
+says both (and has the typo "2027-20278"); leave it flagged for a person.
 
-## Then
+## Still open
+
+- The final run predates one fix ("2026-2027 graduate application cycle" is
+  this cycle; affects Ehrenreich-May only). Next run picks it up.
+- 300 pages unreadable (timeouts, JS-only sites) and 34 blocked by
+  robots.txt — not retried.
+- "No page of their own": 219 faculty have a shared listing as their profile.
+  Only their own entry is read now; 28 of those entries state a status.
+- Decide what, if anything, of the field metrics goes on the site.
 
 `python scripts/field_metrics.py` and `python scripts/cycle_metrics.py` for
-the numbers; decide what, if anything, goes on the site.
+the numbers.

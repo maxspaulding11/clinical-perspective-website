@@ -167,6 +167,8 @@ CASES = [
     ("For Fall 2027 applications, Dr Alvarez is recruiting for the Biological and Health "
      "program only.", "no", "2027", "Gabriella Alvarez"),
     # --- third whole-field audit --------------------------------------------
+    ("Dr Ehrenreich-May will NOT be reviewing applications for the Clinical Psychology PhD "
+     "program in the 2026-2027 graduate application cycle.", "no", "2027", "Jill Ehrenreich-May"),
     ("Dr Farris WILL be reviewing applications for admissions for the Clinical Psychology PhD "
      "program for Fall 2027.", "drop", None, "Brianna Altman"),
     ("Her teaching style emphasizes creating a safe and welcoming environment for students in "

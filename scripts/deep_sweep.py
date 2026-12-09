@@ -93,7 +93,8 @@ TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervi
 #   Rochester names this cycle "the 2027-2028 academic year", so its "2026-2027
 #   academic year" is the cycle before.
 # Anything else naming 2026-2027 is left ambiguous and counted on its own.
-RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|"
+RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:(?:graduate|doctoral|phd)\s+)?"
+                        r"(?:application|admissions?|"
                         r"cycle|round)", re.I)
 # A bare year as the time of entry: "take a new graduate student in 2024"
 # (UNM). Only after a word that makes it a start date, because bare years are
