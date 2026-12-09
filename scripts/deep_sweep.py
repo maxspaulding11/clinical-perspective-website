@@ -95,6 +95,8 @@ TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervi
 # Anything else naming 2026-2027 is left ambiguous and counted on its own.
 RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|"
                         r"cycle|round)", re.I)
+BEYOND = re.compile(r"\s*(?:and\s+(?:beyond|later|after|thereafter)|onwards?|going forward)",
+                    re.I)
 RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|year|class)", re.I)
 AMBIG_YEAR = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\b", re.I)
 # Earlier cycles written as "fall of 2026", "Fall, 2025", or "the 2022
@@ -381,6 +383,11 @@ def _which_cycle(clause, near, ctx, cyc, year):
         return "ambiguous:" + AMBIG_YEAR.search(clause).group(0)
     m = OTHER_YEAR.search(clause) or OTHER_EXTRA.search(clause)
     if m:
+        # "for Fall 2026 and beyond" (Utah) names an earlier cycle and every
+        # one after it, so it is a statement about this cycle too -- not an
+        # out-of-date page.
+        if BEYOND.match(clause, m.end()):
+            return str(year)
         return other(m)
     if cyc.search(AMBIG_YEAR.sub(" ", near)) or cyc.search(AMBIG_YEAR.sub(" ", ctx)):
         return str(year)

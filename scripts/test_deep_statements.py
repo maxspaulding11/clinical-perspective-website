@@ -44,6 +44,8 @@ CASES = [
      "yes", "other"),
     ("I am not planning to admit a graduate student into my lab in the 2022 application / 2023 "
      "admission cycle.", "no", "other"),
+    # An earlier cycle "and beyond" includes this one (Utah).
+    ("I will NOT be recruiting graduate students for Fall 2026 and beyond.", "no", "2027"),
     # A year in the NEXT sentence must not date this one (Maine, full run).
     ("Allen is not accepting new graduate students for Fall 2025. Applications for Fall 2027 "
      "close on December 1.", "no", "other"),
