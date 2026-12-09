@@ -166,6 +166,36 @@ CASES = [
      "no", "2027"),
     ("For Fall 2027 applications, Dr Alvarez is recruiting for the Biological and Health "
      "program only.", "no", "2027", "Gabriella Alvarez"),
+    # --- second whole-field audit -------------------------------------------
+    ("Dr Schiffman is not accepting PhD students for Fall 2027. However, Dr Martin is "
+     "accepting students and the UCI Psychological Sciences Department is accepting PhD "
+     "applications for Fall 2027.", "no", "2027", "Jason Schiffman"),
+    ("Interim Dean, Graduate School Dr Shaffer is not currently supervising undergraduate "
+     "researchers or accepting new graduate students.", "no", "undated", "Anne Shaffer"),
+    ("ACCEPTING NEW GRADUATE STUDENTS ? Yes, Dr Waldstein is accepting a new graduate student "
+     "for Fall 2025.", "yes", "other", "Shari Waldstein"),
+    ("Prospective Graduate Students The SPIRIT Lab will be considering applications for Fall "
+     "202 7 admissions.", "yes", "2027"),
+    ("Our graduate students are trained in the clinic. The lab does not admit graduate "
+     "students directly.", "drop", None),
+    ("I am accepting applications for Clinical and Applied Psychological Sciences PhD students "
+     "for the incoming 2018-2019 academic year.", "yes", "other"),
+    ("Lab Area: Developmental Psychology Actively Recruiting Undergraduate Researchers: Yes "
+     "Actively Recruiting Graduate Students: Yes Genes, Environment", "drop", None),
+    ("Dr Su is accepting new graduate students in the Developmental Psychology PhD program.",
+     "drop", None, "Jinni Su"),
+    ("Auburn psychology researcher seeking to improve treatment options for alcohol use "
+     "disorder. Education PhD, Clinical Psychology", "drop", None),
+    ("A program for graduate students and therapists seeking certification in the PhD "
+     "clinical model.", "drop", None),
+    ("Guidelines for designing, reporting, and reviewing research using qualitative methods "
+     "for graduate students.", "drop", None),
+    ("Parenting Preferences & Styles We're recruiting! Graduate students in our PhD lab",
+     "drop", None),
+    ("Sorry, but my PhD lab is full for this academic year. Well, I am reviewing applications "
+     "for the Clinical Psychology PhD Program for Fall 2027 admission.", "no", "undated"),
+    ("The UCI Psychological Sciences Department is accepting PhD applications for Fall 2027.",
+     "drop", None, "Jason Schiffman"),
     # --- a directory's own status label, directly before the person's name --
     ("Directors Directory Department of Psychology Not accepting students Beverly E. Thorn "
      "Filter View All Faculty & Staff Faculty (60) Staff (19)", "no", "undated", "Beverly Thorn"),
@@ -192,7 +222,22 @@ def main():
         bad += not ok
         want = "drop" if says == "drop" else f"{says}/{year}"
         print(f"  {'ok  ' if ok else 'FAIL'}  want {want:<14} got {shown:<22} {text[:60]}")
-    print(f"\n{len(CASES) - bad} of {len(CASES)} correct")
+    # Shared pages: only this person's stretch of a listing is read.
+    page = ("Faculty Kim Ohr, PhD Not taking new students Associate Professor. "
+            "Allegra Anderson, PhD Associate Professor of Psychology, Director. "
+            "Joseph R. Scardapane, PhD Not taking new students Assistant Provost. "
+            "Ademola Fawole, Psy.D. , Adjunct Professor. Not currently accepting students "
+            "Staff Sherri Vega, Program Assistant")
+    others = ("Allegra Anderson", "Joseph R. Scardapane", "Ademola Fawole")
+    for who, want in (("Allegra Anderson", None), ("Joseph R. Scardapane", "no"),
+                      ("Ademola Fawole", "no")):
+        sec = d.own_section(page, who, [o for o in others if o != who])
+        got = d.statements(sec, 2027, who, listing=True)
+        says = got[0]["says"] if got else None
+        ok = says == want
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'}  shared page: {who:<22} want {want} got {says}")
+    print(f"\n{len(CASES) + 3 - bad} of {len(CASES) + 3} correct")
     return 1 if bad else 0
 
 

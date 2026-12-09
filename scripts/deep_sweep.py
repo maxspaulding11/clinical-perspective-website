@@ -69,7 +69,7 @@ NOT_DOCTORAL = re.compile(r"undergraduate|research assistants?|\bRAs?\b|post-?do
 # read as a statement about doctoral students (UAB, full run).
 # \b before "graduate" too: "graduate students" matched inside "under-graduate
 # students", so UT Dallas's undergraduate tag widget passed as doctoral.
-DOCTORAL = re.compile(r"\bgraduate students?|\bdoctoral|ph\.?\s?d|clinical psychology "
+DOCTORAL = re.compile(r"\bgraduate students?|\bdoctoral|ph\.?\s?d|\bpsy\.?\s?d|clinical psychology "
                       r"program|\bgrad students?", re.I)
 # "whether I will be considering PhD applications... refer to the Applying
 # page" (Montclair) is a pointer to where the answer is, not the answer.
@@ -161,10 +161,48 @@ PARTICIPANTS = re.compile(r"(?:seeking|recruiting)\s+(?:research\s+|study\s+)?pa
 GENERIC_SUBJECT = re.compile(r"\b(?:faculty(?:\s+members)?|all\s+(?:core\s+)?faculty|"
                              r"the\s+following\s+(?:faculty|mentors|labs)|these\s+faculty)"
                              r"(?:\s+\w+){0,6}\s*$", re.I)
-OTHER_PERSON = re.compile(r"\b(?:Dr|Prof|Professor)\.?\s+([A-Z][A-Za-z'\-]+)")
+# Only a name that is the SUBJECT: "Adjunct Professor. Not currently
+# accepting" (Rowan) is a title and a sentence end, not a "Professor Not".
+OTHER_PERSON = re.compile(r"\b(?:Dr|Prof|Professor)\s+([A-Z][A-Za-z'\-]+)"
+                          r"(?=\s+(?:[A-Z][A-Za-z'\-]+\s+)?(?:is|will|does|did|has|had|"
+                          r"plans?|was|would|may|might|can|cannot|currently|anticipates|"
+                          r"expects|hopes|intends)\b)")
 NOT_CLINICAL = re.compile(r"\bnot\s+recruiting\s+clinical\b", re.I)
 ONLY_PROGRAM = re.compile(r"\b(?:for|in)\s+the\s+([\w&,\- ]{2,60}?)\s+(?:program|area|track|"
                           r"concentration)\s+only\b", re.I)
+# The subject is an institution, not this person: "the UCI Psychological
+# Sciences Department is accepting PhD applications" (Irvine).
+INSTITUTION_SUBJECT = re.compile(r"\b(?:department|program|university|school|college)"
+                                 r"(?:\s+(?:is|are|will|has|have|be|been|currently|now|"
+                                 r"also|not|still))+\s*$", re.I)
+# A professor in ANOTHER area: "Lab Area: Developmental Psychology ...
+# Actively Recruiting Graduate Students: Yes" (Arizona State), "accepting new
+# graduate students in the Developmental Psychology PhD program".
+AREA_FIELD = re.compile(r"\bArea:\s*([A-Z][\w&,\- ]{2,40}?)\s+(?:Actively|Accepting|"
+                        r"Recruiting|Lab\b)", re.I)
+OTHER_PROGRAM = re.compile(r"\b(?:in|for|to|into)\s+(?:the|our|my)\s+([\w&,\- ]{2,50}?)\s+"
+                           r"(?:PhD\s+|doctoral\s+|graduate\s+)?(?:program|area|track)\b", re.I)
+FIELD_WORD = re.compile(r"developmental|social|cognitive|neuroscience|quantitative|"
+                        r"industrial|organizational|counseling|school psychology|experimental|"
+                        r"biological|behavioral neuro|perception|human factors|"
+                        r"community psychology", re.I)
+# What follows the verb is not a person: "seeking to improve treatment",
+# "therapists seeking certification", "reviewing research using qualitative
+# methods", "seeking training in MRI methods".
+BAD_OBJECT = re.compile(r"\s*(?:to\s+(?!(?:accept|take|recruit|admit|mentor|work|supervise|"
+                        r"bring|add|welcome|have|hire)\b)\w+|certification|training|research\b|"
+                        r"funding|grants?\b|manuscripts?|papers?\b|articles?\b|!)", re.I)
+# "The lab does not admit graduate students directly": a pointer to the
+# program's admissions, not a refusal (Southern Miss).
+DIRECTLY = re.compile(r"\badmit\w*\b[^.]{0,40}\bdirectly\b", re.I)
+# "not currently supervising undergraduate researchers or accepting new
+# graduate students" (Georgia): the "not" covers both verbs.
+NEG_OR = re.compile(r"\b(?:not|no longer|neither|never)\b[^.;:!?]{0,80}\b(?:or|nor)\s+$", re.I)
+# A clause with its own time words does not borrow a year from its
+# neighbours: "my lab is full for this academic year" sat next to "Fall 2027"
+# and became a Fall 2027 refusal (Kentucky).
+OWN_TIME = re.compile(r"\bthis\s+(?:academic\s+|school\s+)?(?:year|semester|term)\b|"
+                      r"\bcurrent\s+(?:academic|school)\s+year\b", re.I)
 _CONNECTORS = {"and", "of", "for", "the", "by", "in", "to", "a", "an", "or", "&", "/", "-"}
 
 
@@ -203,7 +241,8 @@ def surname(name):
 # accepting Ph." and "co-mentored with Dr." Normalised before splitting.
 # "Dr." becomes "Dr " with its space kept: "Dr.Farchione" (BU) had come out
 # as "DrFarchione".
-ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bDr\.\s*"), "Dr "),
+ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bPsy\.\s?D\.", re.I), "PsyD"),
+(re.compile(r"\bDr\.\s*"), "Dr "),
           (re.compile(r"\bM\.\s?A\.", re.I), "MA"), (re.compile(r"\bU\.S\."), "US"),
           (re.compile(r"\bProf\."), "Prof")]
 NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
@@ -212,7 +251,7 @@ NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
 NO_OPENINGS = re.compile(r"\bno\s+(?:new\s+)?(?:openings?|space|slots?|positions?)\b|"
                          r"\bsabbatical\b|\bon leave\b|\blab is full\b", re.I)
 OTHER_YEAR = re.compile(r"(?:fall|autumn)\s*'?\s*(20(?:2[0-68]|1\d)|(?:2[0-68]|1\d)\b)|"
-                        r"\b(20(?:2[0-5]))\s*[-–/]\s*(?:20)?\d\d\b|"
+                        r"\b(20(?:1\d|2[0-5]))\s*[-–/]\s*(?:20)?\d\d\b|"
                         r"\b(2028)\s*[-–/]\s*(?:20)?29\b", re.I)
 SOCIAL = re.compile(r"twitter\.com|x\.com|linkedin|facebook|instagram|youtube|"
                     r"scholar\.google|researchgate|orcid|bsky|mailto:|\.pdf(?:$|\?)", re.I)
@@ -354,7 +393,7 @@ def _clause(text, a, b, reach=200):
     return start, end
 
 
-def statements(text, year, name=None):
+def statements(text, year, name=None, listing=False):
     """Every statement saying whether this person is taking doctoral students.
 
     Anchored on the recruiting verb rather than on sentences, because the
@@ -367,6 +406,9 @@ def statements(text, year, name=None):
     for rx, rep in ABBREV:
         text = rx.sub(rep, text)
     text = re.sub(r"\s+", " ", text)
+    # Markup splitting a year: "Fall 202<span>7</span>" (Southern Miss,
+    # Cincinnati) came out as "Fall 202 7" and read as undated.
+    text = re.sub(r"\b(20[0-3])\s(\d)\b", r"\1\2", text)
     hits = [(m.start(), m.end(), False) for m in sweep.VERB.finditer(text)]
     hits += [(m.start(), m.end(), True) for m in TRIGGER_NEG.finditer(text)]
     found, seen = [], set()
@@ -393,6 +435,14 @@ def statements(text, year, name=None):
         if ends and text[min(ends)] == "?":
             m_ans = ANSWER.match(text, min(ends) + 1)
             if not m_ans:
+                continue
+            # "ACCEPTING NEW GRADUATE STUDENTS? Yes, Dr Waldstein is
+            # accepting a new graduate student for Fall 2025" (UMBC): the
+            # answer is a sentence with its own verb and year, read on its
+            # own. The bare "Yes" would hide that it is two cycles old.
+            rest = text[m_ans.end(): m_ans.end() + 150]
+            stop = min([i for i in (rest.find(c) for c in ".!?") if i != -1] or [len(rest)])
+            if sweep.VERB.search(rest[:stop]):
                 continue
             label_answer = m_ans.group(1)
         else:
@@ -435,6 +485,20 @@ def statements(text, year, name=None):
                 sn = surname(name)
                 if not (sn and re.search(r"\b" + re.escape(sn) + r"\b", clause)):
                     continue
+            if INSTITUTION_SUBJECT.search(text[max(0, a - 60): a]):
+                continue
+            if BAD_OBJECT.match(text, b):
+                continue
+        if DIRECTLY.search(clause):
+            continue
+        # A professor in another area, or recruiting into another program.
+        m_area = AREA_FIELD.search(text[max(0, a - 150): a])
+        if m_area and not re.search(r"clinical", m_area.group(1), re.I):
+            continue
+        m_prog = OTHER_PROGRAM.search(text[b: b + 90])
+        if (m_prog and FIELD_WORD.search(m_prog.group(1)) and not ONLY_PROGRAM.search(clause)
+                and not re.search(r"clinical", m_prog.group(1), re.I)):
+            continue
         # About a DIFFERENT named person. "Dr Conley does not plan to accept"
         # was credited to a colleague whose page carried it (Loyola).
         m_who = None
@@ -446,6 +510,7 @@ def statements(text, year, name=None):
             neg = label_answer.lower().startswith("n")
         else:
             neg = (forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
+                   or bool(NEG_OR.search(text[max(0, a - 100): a]))
                    or bool(LIKELY_NO.search(clause)))
         # Recruiting, but for ANOTHER program, is a no for the clinical one:
         # "(Not recruiting Clinical Area applicants)" (Indiana), "recruiting
@@ -479,7 +544,9 @@ def statements(text, year, name=None):
         # name doctoral study and sit away from a citation.
         # A directory status label is a structured field the department keeps
         # for exactly this question, so it does not need the prose test.
-        if when == "undated" and not status_field and (
+        # So is one person's entry on a listing page: Rowan's "Ademola Fawole,
+        # PsyD, Adjunct Professor ... Not currently accepting students".
+        if when == "undated" and not status_field and not listing and (
                 not DOCTORAL.search(near) or CITATION.search(near)):
             continue
         seen.add(clause)
@@ -525,6 +592,8 @@ def _which_cycle(clause, near, ctx, cyc, year):
         if BEYOND.match(clause, m.end()):
             return str(year)
         return other(m)
+    if OWN_TIME.search(clause):
+        return "undated"
     if cyc.search(AMBIG_YEAR.sub(" ", near)) or cyc.search(AMBIG_YEAR.sub(" ", ctx)):
         return str(year)
     return "undated"
@@ -555,7 +624,41 @@ def verdict(stmts, year):
     return "stale-only" if stmts else "no-statement"
 
 
-def read_person(f, dead, year):
+CREDENTIALED = re.compile(r"\b([A-Z][A-Za-z'\-]+),\s*(?:Ph\.?\s?D|Psy\.?\s?D|Ed\.?\s?D|M\.?D)\b")
+
+
+def own_section(text, name, others):
+    """The part of a SHARED page that is about this person.
+
+    197 faculty have, as their "profile", a page that lists many people -- a
+    catalog, a program's faculty page. Read whole, every status on it was
+    credited to all of them: Hofstra's "Ohr, PhD Not taking new students"
+    went to two colleagues, Rowan's page gave Fawole ten statements about
+    ten people. So only the stretch from this person's name to the next
+    colleague's name is read. A page that never names them says nothing.
+    """
+    def spots(n):
+        sn = surname(n)
+        return [m.start() for m in re.finditer(r"\b" + re.escape(sn) + r"\b", text)] if sn else []
+
+    mine = spots(name)
+    if not mine:
+        return ""
+    mine_sn = (surname(name) or "").lower()
+    theirs = {i for o in others if (surname(o) or "").lower() != mine_sn for i in spots(o)}
+    # People on the page who are not on our roster still end a section:
+    # Hofstra's "Ohr, PhD Not taking new students" ran on into Anderson's.
+    theirs |= {m.start() for m in CREDENTIALED.finditer(text)
+               if m.group(1).lower() != mine_sn}
+    theirs = sorted(theirs)
+    parts = []
+    for i in mine:
+        nxt = next((j for j in theirs if j > i), len(text))
+        parts.append(text[i: min(nxt, i + 1500)])
+    return " . ".join(parts)
+
+
+def read_person(f, dead, year, others=(), colleagues=()):
     rec = {"name": f["name"], "id": f.get("id"), "profile": f.get("url"),
            "pages": [], "statements": []}
     url = f.get("url") or ""
@@ -575,9 +678,20 @@ def read_person(f, dead, year):
         rec["pages"][-1]["status"] = "block-page"
         rec["verdict"] = "unreadable"
         return rec
-    for s in statements(text, year, f["name"]):
+    # A page naming five or more colleagues is a listing even when its URL is
+    # this person's alone (Rowan's faculty page gave Fawole ten people's
+    # statuses).
+    named = [c for c in colleagues
+             if surname(c) and re.search(r"\b" + re.escape(surname(c)) + r"\b", text)]
+    if len(named) >= 5:
+        others = tuple(set(others) | set(named))
+    if others:
+        rec["shared_page"] = len(others) + 1
+        text = own_section(text, f["name"], others)
+    for s in statements(text, year, f["name"], listing=bool(others)):
         rec["statements"].append({**s, "url": url})
-    for lab in lab_links(html, url):
+    # A shared page's links belong to everyone on it, so none are followed.
+    for lab in ([] if others else lab_links(html, url)):
         lh, ls = get(lab)
         rec["pages"].append({"url": lab, "status": ls})
         if lh:
@@ -654,6 +768,16 @@ def main():
     for f in profs:
         roster[(f["school"], f["program"])].append(f)
 
+    sharers = collections.defaultdict(list)
+    for f in profs:
+        u = (f.get("url") or "").split("#")[0].rstrip("/")
+        if u.startswith("http"):
+            sharers[u].append(f["name"])
+
+    def others_on(f):
+        u = (f.get("url") or "").split("#")[0].rstrip("/")
+        return tuple(n for n in sharers.get(u, ()) if n != f["name"])
+
     jobs = interleave([(p, why, f) for p, why in tg
                        for f in roster[(p["school"], p["program"])]])
     print(f"{len(tg)} programs, {len(jobs)} faculty to read "
@@ -693,7 +817,10 @@ def main():
     done = 0
     started = time.time()
     with cf.ThreadPoolExecutor(args.workers) as ex:
-        futs = {ex.submit(read_person, f, dead, args.year): (p, why) for p, why, f in jobs}
+        futs = {ex.submit(read_person, f, dead, args.year, others_on(f),
+                          tuple(c["name"] for c in roster[(p["school"], p["program"])]
+                                if c["name"] != f["name"])): (p, why)
+                for p, why, f in jobs}
         for fut in cf.as_completed(futs):
             p, why = futs[fut]
             results[p["id"]].append(fut.result())
