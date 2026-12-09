@@ -67,8 +67,13 @@ NOT_DOCTORAL = re.compile(r"undergraduate|research assistants?|\bRAs?\b|post-?do
                           r"volunteer|summer intern|high school", re.I)
 # \b before "doctoral": "Postdoctoral Research Associate" in a bio was being
 # read as a statement about doctoral students (UAB, full run).
-DOCTORAL = re.compile(r"graduate students?|\bdoctoral|ph\.?\s?d|clinical psychology "
-                      r"program|grad students?", re.I)
+# \b before "graduate" too: "graduate students" matched inside "under-graduate
+# students", so UT Dallas's undergraduate tag widget passed as doctoral.
+DOCTORAL = re.compile(r"\bgraduate students?|\bdoctoral|ph\.?\s?d|clinical psychology "
+                      r"program|\bgrad students?", re.I)
+# "whether I will be considering PhD applications... refer to the Applying
+# page" (Montclair) is a pointer to where the answer is, not the answer.
+CONDITIONAL = re.compile(r"\b(?:whether|if)\b[^.]{0,30}$", re.I)
 # Never about doctoral admission, whatever else the sentence says. An MA
 # student "seeking to complete a clinical research externship under my
 # supervision" read as accepting (Montclair, full run).
@@ -111,8 +116,22 @@ CITATION = re.compile(r"\(\s*(?:19|20)\d\d[a-z]?\s*\)|\bet al\b|\bdoi\b|journal 
 # "Not accepting students" as options, on every profile. At the University of
 # Alabama that made every faculty member read as accepting, whatever their own
 # status said.
-DIRECTORY_FILTER = re.compile(r"filter view all|faculty\s*\(\d+\)\s*staff\s*\(\d+\)|"
-                              r"emeritus\s*\(\d+\)", re.I)
+#
+# But the same pages DO carry each person's own status, as a label directly
+# before their name: "Not accepting students Beverly E. Thorn", "Accepting
+# graduate students Randall T. Salekin". The widget's labels are followed by
+# more labels, never a name. So inside a directory's facet area a status is
+# kept only when the person's own surname follows it.
+DIRECTORY_FILTER = re.compile(r"filter view all|all specialties|"
+                              r"(?:faculty|staff|emeritus|instructors|professors|adjunct|"
+                              r"lecturers?)\s*\(\d+\)", re.I)
+NAME_SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "phd", "ph.d.", "md"}
+
+
+def surname(name):
+    parts = [w for w in (name or "").replace(",", " ").split()
+             if w.lower() not in NAME_SUFFIX]
+    return parts[-1] if parts else ""
 # Full stops inside abbreviations ended sentences early: "Fischer is NOT
 # accepting Ph." and "co-mentored with Dr." Normalised before splitting.
 ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bDr\."), "Dr"),
@@ -266,7 +285,7 @@ def _clause(text, a, b, reach=200):
     return start, end
 
 
-def statements(text, year):
+def statements(text, year, name=None):
     """Every statement saying whether this person is taking doctoral students.
 
     Anchored on the recruiting verb rather than on sentences, because the
@@ -288,8 +307,19 @@ def statements(text, year):
         near = text[max(0, a - 80): b + 80]
         if clause in seen or not PEOPLE.search(near) or CHROME.search(clause):
             continue
-        if DIRECTORY_FILTER.search(near) or NOT_RECRUITING.search(near):
+        if NOT_RECRUITING.search(near):
             continue
+        # A pointer to where the answer lives, not the answer.
+        if CONDITIONAL.search(text[max(0, a - 40): a]):
+            continue
+        # Inside a directory's facet area, only a label followed by this
+        # person's own name is about them; the rest is the filter widget.
+        status_field = False
+        if DIRECTORY_FILTER.search(near):
+            sn = surname(name)
+            if not (sn and re.search(r"\b" + re.escape(sn) + r"\b", text[b: b + 70])):
+                continue
+            status_field = True
         neg = forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
         # The student is the one considering or seeking.
         if not neg and STUDENT_SUBJECT.search(text[max(0, a - 50): b]):
@@ -311,7 +341,10 @@ def statements(text, year):
         # Duquesne students abroad" -- or a publication title. Naming a cycle
         # is what makes a sentence about admissions, so only undated ones must
         # name doctoral study and sit away from a citation.
-        if when == "undated" and (not DOCTORAL.search(near) or CITATION.search(near)):
+        # A directory status label is a structured field the department keeps
+        # for exactly this question, so it does not need the prose test.
+        if when == "undated" and not status_field and (
+                not DOCTORAL.search(near) or CITATION.search(near)):
             continue
         seen.add(clause)
         # Long clauses are cut around the verb, so the quote shows the claim
@@ -398,13 +431,13 @@ def read_person(f, dead, year):
         rec["pages"][-1]["status"] = "block-page"
         rec["verdict"] = "unreadable"
         return rec
-    for s in statements(text, year):
+    for s in statements(text, year, f["name"]):
         rec["statements"].append({**s, "url": url})
     for lab in lab_links(html, url):
         lh, ls = get(lab)
         rec["pages"].append({"url": lab, "status": ls})
         if lh:
-            for s in statements(sweep.visible_text(lh), year):
+            for s in statements(sweep.visible_text(lh), year, f["name"]):
                 rec["statements"].append({**s, "url": lab})
     rec["verdict"] = verdict(rec["statements"], year)
     return rec

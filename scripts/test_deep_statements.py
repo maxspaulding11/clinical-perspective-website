@@ -90,13 +90,34 @@ CASES = [
     # A directory's filter widget, present on every profile (University of Alabama).
     ("Department of Psychology Bradley White Filter View All Faculty & Staff Faculty (60) Staff "
      "(19) Accepting graduate students Not accepting students Emeritus (15)", "drop", None),
+    # The same widget further along, where "Emeritus (15)" is out of reach.
+    ("Instructors (3) Professors (35) Accepting Students Accepting graduate students Accepting "
+     "research assistants Accepting undergraduate students Not accepting students Specialty "
+     "All Specialties Clinical Psychology (19)", "drop", None, "Beverly Thorn"),
+    # A pointer to where the answer is.
+    ("and prospective PhD applicants interested in being mentored by me (including whether I "
+     "will be considering PhD applications during an upcoming application cycle)--refer to the "
+     "Applying page.", "drop", None),
+    # "graduate students" inside "undergraduate students".
+    ("Director, CARE Lab Curriculum Vitae ORCID Currently accepting undergraduate students Not "
+     "currently accepting undergraduate students Tags: Clinical Samples", "drop", None),
+    # --- a directory's own status label, directly before the person's name --
+    ("Directors Directory Department of Psychology Not accepting students Beverly E. Thorn "
+     "Filter View All Faculty & Staff Faculty (60) Staff (19)", "no", "undated", "Beverly Thorn"),
+    ("Directors Directory Department of Psychology Accepting graduate students Randall T. "
+     "Salekin Filter View All Faculty & Staff Faculty (60) Staff (19)", "yes", "undated",
+     "Randall Salekin"),
+    ("Department of Psychology Not accepting students Forrest R. Scogin Jr. Filter View All "
+     "Faculty & Staff Faculty (60)", "no", "undated", "Forrest Scogin Jr."),
 ]
 
 
 def main():
     bad = 0
-    for text, says, year in CASES:
-        got = d.statements(text, 2027)
+    for case in CASES:
+        text, says, year = case[:3]
+        name = case[3] if len(case) > 3 else None
+        got = d.statements(text, 2027, name)
         if says == "drop":
             ok = not got
             shown = "dropped" if ok else f"KEPT as {got[0]['says']}/{got[0]['year']}"
