@@ -40,10 +40,29 @@ CASES = [
      "Clinical Psychology Ph.D. program.", "yes", "other"),
     ("Allen is not accepting new graduate students for Fall 2025.", "no", "other"),
     ("Moore is accepting graduate student applications for the Fall 2026 cycle.", "yes", "other"),
-    # --- 2026-2027: ambiguous, counted on its own --------------------------
+    ("I currently plan to take on new doctoral students looking to start in the Fall of 2026.",
+     "yes", "other"),
+    ("I am not planning to admit a graduate student into my lab in the 2022 application / 2023 "
+     "admission cycle.", "no", "other"),
+    # A year in the NEXT sentence must not date this one (Maine, full run).
+    ("Allen is not accepting new graduate students for Fall 2025. Applications for Fall 2027 "
+     "close on December 1.", "no", "other"),
+    # --- 2026-2027: the word after it decides -----------------------------
+    # UCF publishes its Fall 2027 list under "the 2026-2027 application round".
+    ("The following faculty members are recruiting a new student for the 2026-2027 application "
+     "round: Dr. Jacqueline Woerner, Dr. Amie Newins.", "yes", "2027"),
+    ("Warren is accepting PhD applications for the 2026-2027 cycle.", "yes", "2027"),
+    ("Kent will not be reviewing doctoral program applications for the 2026-2027 admissions "
+     "cycle.", "no", "2027"),
+    # Rochester names THIS cycle "2027-2028 academic year", so 2026-2027 is the last one.
     ("Professor Toth will not be accepting applications for graduate students for the 2026-2027 "
-     "academic year.", "no", "ambiguous"),
-    ("Warren is accepting PhD applications for the 2026-2027 cycle.", "yes", "ambiguous"),
+     "academic year.", "no", "other"),
+    # Anything else naming 2026-2027 stays ambiguous.
+    ("Professor Lee will be accepting graduate students for 2026-2027.", "yes", "ambiguous"),
+    # --- abbreviations used to end the sentence --------------------------
+    ("Fischer is NOT accepting Ph.D. students for the Fall 2027 application cycle.", "no", "2027"),
+    ("Bai will be admitting a clinical psychology doctoral student to be co-mentored with Dr. "
+     "Smith in Fall 2027.", "yes", "2027"),
     # --- must be dropped: once read as admissions, and are not -------------
     ("A: For students considering graduate or professional school, it is essential.", "drop", None),
     ("This not only activates students' preconceptions, making them more open to change, but also "
@@ -58,6 +77,19 @@ CASES = [
      "clinical research externship under my supervision.", "drop", None),
     ("Clinical Psychology / Psychopathology Clinical Psychology Please type your desired tags, "
      "e.g. psychology.", "drop", None),
+    # Undergraduate RAs are not doctoral students, even with a cycle nearby.
+    ("The PETAL lab is not currently recruiting undergraduate research assistants.", "drop", None),
+    ("The C-CAP Lab is no longer recruiting Undergraduate Research Assistants (URAs) for the Fall "
+     "2025 semester.", "drop", None),
+    # "Help-seeking" is a research topic, not a professor seeking students.
+    ("Help Seeking during Suicidal Crises PI: Aubrey Dueweke, Ph.D. This project examines "
+     "treatment-seeking among doctoral students.", "drop", None),
+    # A publication title.
+    ("Safran, J. D., & Muran, J. C. (2000). Considering the alliance: doctoral students and "
+     "rupture repair. Journal of Psychotherapy Integration.", "drop", None),
+    # A directory's filter widget, present on every profile (University of Alabama).
+    ("Department of Psychology Bradley White Filter View All Faculty & Staff Faculty (60) Staff "
+     "(19) Accepting graduate students Not accepting students Emeritus (15)", "drop", None),
 ]
 
 

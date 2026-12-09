@@ -82,11 +82,42 @@ NEG_NEAR = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable
 TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervise)\b|"
                          r"\bno\s+(?:new\s+)?(?:openings?|space|slots?|positions?)\b|"
                          r"\blab is full\b|\bnot accepting students\b", re.I)
-# "2026-2027" means Fall 2026 entry on some pages ("the 2026-2027 academic
-# year", Rochester) and the Fall 2027 cycle on others ("the 2026-2027
-# admissions cycle", UT Dallas). That is not something to guess at, so it is
-# recorded as ambiguous and counted on its own.
+# "2026-2027" is decided by the word after it, on evidence rather than guess:
+#   UCF publishes its Fall 2027 list as "recruiting a new student for the
+#   2026-2027 application round" -- applying during 2026-27 for Fall 2027.
+#   Rochester names this cycle "the 2027-2028 academic year", so its "2026-2027
+#   academic year" is the cycle before.
+# Anything else naming 2026-2027 is left ambiguous and counted on its own.
+RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|"
+                        r"cycle|round)", re.I)
+RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|year|class)", re.I)
 AMBIG_YEAR = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\b", re.I)
+# Earlier cycles written as "fall of 2026", "Fall, 2025", or "the 2022
+# application / 2023 admission cycle" (Utah). OTHER_YEAR below only knew
+# "Fall 2026" and plain ranges.
+OTHER_EXTRA = re.compile(r"(?:fall|autumn)\s*(?:of\s+|,\s*)(?:20(?:1\d|2[0-6]))\b|"
+                         r"\b20(?:1\d|2[0-5])\s+(?:application|admissions?)\b", re.I)
+# A professor recruiting is not "help-seeking", "care-seeking" or
+# "treatment-seeking": ETSU's project on "Help Seeking during Suicidal Crises"
+# read as a professor seeking students.
+NOT_RECRUITING = re.compile(r"(?:help|care|treatment|service|information)[- ]seeking|"
+                            r"seeking (?:help|care|treatment|services|support)", re.I)
+# Publication lists. A citation is never an admissions statement, and its
+# title words -- "suicidal adolescents", "therapists' eyes" -- were read as
+# one (Adelphi).
+CITATION = re.compile(r"\(\s*(?:19|20)\d\d[a-z]?\s*\)|\bet al\b|\bdoi\b|journal of|"
+                      r"\bvol\.|\bpp\.", re.I)
+# A directory page whose filter widget offers "Accepting graduate students" and
+# "Not accepting students" as options, on every profile. At the University of
+# Alabama that made every faculty member read as accepting, whatever their own
+# status said.
+DIRECTORY_FILTER = re.compile(r"filter view all|faculty\s*\(\d+\)\s*staff\s*\(\d+\)|"
+                              r"emeritus\s*\(\d+\)", re.I)
+# Full stops inside abbreviations ended sentences early: "Fischer is NOT
+# accepting Ph." and "co-mentored with Dr." Normalised before splitting.
+ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bDr\."), "Dr"),
+          (re.compile(r"\bM\.\s?A\.", re.I), "MA"), (re.compile(r"\bU\.S\."), "US"),
+          (re.compile(r"\bProf\."), "Prof")]
 NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
                  r"do(?:es)? not|cannot|can'?t)\b[^.;:]{0,45}?\b(?:accept|tak|recruit|"
                  r"review|consider|admit|seek|mentor|supervis|open|plan)", re.I)
@@ -244,7 +275,10 @@ def statements(text, year):
     from a statement that was wrongly read on a real page.
     """
     cyc = sweep.cycle_re(year)
-    text = re.sub(r"\s+", " ", html_mod.unescape(text))
+    text = html_mod.unescape(text)
+    for rx, rep in ABBREV:
+        text = rx.sub(rep, text)
+    text = re.sub(r"\s+", " ", text)
     hits = [(m.start(), m.end(), False) for m in sweep.VERB.finditer(text)]
     hits += [(m.start(), m.end(), True) for m in TRIGGER_NEG.finditer(text)]
     found, seen = [], set()
@@ -254,36 +288,70 @@ def statements(text, year):
         near = text[max(0, a - 80): b + 80]
         if clause in seen or not PEOPLE.search(near) or CHROME.search(clause):
             continue
+        if DIRECTORY_FILTER.search(near) or NOT_RECRUITING.search(near):
+            continue
         neg = forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
         # The student is the one considering or seeking.
         if not neg and STUDENT_SUBJECT.search(text[max(0, a - 50): b]):
             continue
         if NEVER_ADMISSION.search(near):
             continue
-        # "Not currently accepting undergraduate students" says nothing about
-        # doctoral students -- UT Dallas, read as a PhD refusal.
+        # What is being recruited is the few words AFTER the verb. "Not
+        # currently recruiting undergraduate research assistants" (Sam
+        # Houston, Maine) was read as refusing PhD students because a
+        # doctoral word appeared elsewhere in the wider window.
+        obj = text[b: b + 60]
+        if NOT_DOCTORAL.search(obj) and not DOCTORAL.search(obj):
+            continue
         if NOT_DOCTORAL.search(near) and not DOCTORAL.search(near):
             continue
-        ctx = text[max(0, start - 160): end + 160]
-        if cyc.search(clause) or cyc.search(near):
-            when = str(year)
-        elif AMBIG_YEAR.search(clause):
-            when = "ambiguous:" + AMBIG_YEAR.search(clause).group(0)
-        elif OTHER_YEAR.search(clause):
-            when = "other:" + re.sub(r"\s+", " ", OTHER_YEAR.search(clause).group(0)).strip()
-        elif cyc.search(ctx):
-            when = str(year)
-        else:
-            when = "undated"
+        when = _which_cycle(clause, near, text[max(0, start - 160): end + 160], cyc, year)
         # An undated statement about "students" on a faculty page is usually
         # about teaching -- "making them more open to change", "plan to take
-        # Duquesne students abroad". Naming a cycle is what makes a sentence
-        # about admissions, so only undated ones must name doctoral study.
-        if when == "undated" and not DOCTORAL.search(near):
+        # Duquesne students abroad" -- or a publication title. Naming a cycle
+        # is what makes a sentence about admissions, so only undated ones must
+        # name doctoral study and sit away from a citation.
+        if when == "undated" and (not DOCTORAL.search(near) or CITATION.search(near)):
             continue
         seen.add(clause)
-        found.append({"quote": clause[:300], "says": "no" if neg else "yes", "year": when})
+        # Long clauses are cut around the verb, so the quote shows the claim
+        # itself rather than the sidebar in front of it (Vanderbilt, Rochester).
+        if len(clause) > 240:
+            quote = text[max(start, a - 110): min(end, b + 130)].strip()
+        else:
+            quote = clause
+        found.append({"quote": quote, "says": "no" if neg else "yes", "year": when})
     return found
+
+
+def _which_cycle(clause, near, ctx, cyc, year):
+    """Which cycle a statement names. The statement's own words decide first.
+
+    A year in a neighbouring sentence is weaker evidence than one in this one:
+    Maine's "no longer recruiting Undergraduate Research Assistants for the
+    Fall 2025 semester" was dated Fall 2027 because 2027 appeared nearby. So
+    the clause is read for a year of its own, and only a clause that names no
+    year at all takes one from its surroundings.
+    """
+    def other(m):
+        return "other:" + re.sub(r"\s+", " ", m.group(0)).strip()
+
+    # Ranges before single years: "2026-2027 application" contains the words
+    # "2027 application", which on its own would read as this cycle.
+    if RANGE_THIS.search(clause):
+        return str(year)
+    if RANGE_LAST.search(clause):
+        return other(RANGE_LAST.search(clause))
+    if cyc.search(AMBIG_YEAR.sub(" ", clause)):
+        return str(year)
+    if AMBIG_YEAR.search(clause):
+        return "ambiguous:" + AMBIG_YEAR.search(clause).group(0)
+    m = OTHER_YEAR.search(clause) or OTHER_EXTRA.search(clause)
+    if m:
+        return other(m)
+    if cyc.search(AMBIG_YEAR.sub(" ", near)) or cyc.search(AMBIG_YEAR.sub(" ", ctx)):
+        return str(year)
+    return "undated"
 
 
 def verdict(stmts, year):

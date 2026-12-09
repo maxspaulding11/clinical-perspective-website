@@ -78,6 +78,12 @@ def cycle_re(year):
     return re.compile(
         rf"((?:fall|autumn)\s*(?:of\s+|,\s*)?'?\s*(?:{y}|{yy:02d}\b)"
         rf"|\b{y}\s*[-–/]\s*(?:{n}|{nn:02d})\b"
+        # Deliberately also matches the second half of a range. "2026-2027
+        # application round" means applying during 2026-27 for Fall 2027
+        # entry -- UCF publishes its Fall 2027 list under exactly that -- while
+        # "2026-2027 academic year" does not match here at all, because
+        # "academic" is not in this list. A lookbehind excluding ranges was
+        # tried and cost UCF's list.
         rf"|\b{y}\s+(?:admissions?|cohort|entry|matriculation|entering|incoming|application)"
         rf"|(?:entering|incoming|admissions?)\s+(?:class\s+|cohort\s+)?(?:of\s+|for\s+)?{y}\b"
         rf")", re.I)
