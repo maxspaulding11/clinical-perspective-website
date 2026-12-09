@@ -142,6 +142,59 @@ DIRECTORY_FILTER = re.compile(r"filter view all|all specialties|"
 NAME_SUFFIX = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "phd", "ph.d.", "md"}
 
 
+# The answer after a field label or a question.
+ANSWER = re.compile(r"\s*[:\-]?\s*(yes|no|not at this time|not currently|not this (?:year|cycle))\b",
+                    re.I)
+LABEL_ANSWER = re.compile(r"(?:\s+(?:new\s+)?(?:graduate|doctoral|phd)?\s*"
+                          r"(?:students|applicants|applications))?\s*[:?]?\s*"
+                          r"(yes|no|not at this time|not currently|not this (?:year|cycle))\b",
+                          re.I)
+AREA_LABEL = re.compile(r"\s+students\s+in\s+(.{3,50})")
+# A colon label whose answer is a whole sentence: "Accepting Students: Dr
+# Beevers will not be accepting...". The label must be skipped, or -- sharing
+# a sentence with the real answer -- it would be read first, as "yes".
+LABEL_COLON = re.compile(r"(?:\s+(?:new\s+)?(?:graduate|doctoral|phd)?\s*"
+                         r"(?:students|applicants|applications))?\s*:", re.I)
+# Study recruitment, not admissions: "Ongoing Studies Seeking Participants".
+PARTICIPANTS = re.compile(r"(?:seeking|recruiting)\s+(?:research\s+|study\s+)?participants|"
+                          r"participants?\s+(?:needed|wanted)", re.I)
+GENERIC_SUBJECT = re.compile(r"\b(?:faculty(?:\s+members)?|all\s+(?:core\s+)?faculty|"
+                             r"the\s+following\s+(?:faculty|mentors|labs)|these\s+faculty)"
+                             r"(?:\s+\w+){0,6}\s*$", re.I)
+OTHER_PERSON = re.compile(r"\b(?:Dr|Prof|Professor)\.?\s+([A-Z][A-Za-z'\-]+)")
+NOT_CLINICAL = re.compile(r"\bnot\s+recruiting\s+clinical\b", re.I)
+ONLY_PROGRAM = re.compile(r"\b(?:for|in)\s+the\s+([\w&,\- ]{2,60}?)\s+(?:program|area|track|"
+                          r"concentration)\s+only\b", re.I)
+_CONNECTORS = {"and", "of", "for", "the", "by", "in", "to", "a", "an", "or", "&", "/", "-"}
+
+
+def menu_like(text, a, b):
+    """A title-case menu link rather than a sentence.
+
+    Only a verb that itself starts with a capital qualifies, and only when the
+    words around it are mostly capitalised too -- "Faculty Accepting Graduate
+    Students Research Tenure-Track Faculty by Program Area" -- because a
+    sentence has lower-case words in it and a menu does not.
+    """
+    if not text[a].isupper():
+        return False
+    words = [w for w in re.findall(r"[A-Za-z][\w'\-]*", text[max(0, a - 60): b + 60])
+             if w.lower() not in _CONNECTORS]
+    if len(words) < 6:
+        return False
+    caps = sum(1 for w in words if w[0].isupper())
+    return caps / len(words) >= 0.75
+
+
+def same_person(found, name):
+    """Is the "Dr <found>" in a sentence the person whose page this is?"""
+    f = found.lower().strip("'-")
+    parts = [w.lower().strip(".,") for w in (name or "").replace("-", " - ").split()]
+    full = (name or "").lower()
+    return f in full or any(p and (p == f or f.startswith(p) or p.startswith(f))
+                            for p in parts if len(p) > 2)
+
+
 def surname(name):
     parts = [w for w in (name or "").replace(",", " ").split()
              if w.lower() not in NAME_SUFFIX]
@@ -323,28 +376,85 @@ def statements(text, year, name=None):
         near = text[max(0, a - 80): b + 80]
         if clause in seen or not PEOPLE.search(near) or CHROME.search(clause):
             continue
-        if NOT_RECRUITING.search(near):
+        if NOT_RECRUITING.search(near) or PARTICIPANTS.search(near):
             continue
         # A pointer to where the answer lives, not the answer.
         if CONDITIONAL.search(text[max(0, a - 40): a]):
             continue
-        # A question is a field label, never an answer. UNM's profiles carry
-        # "Accepting students?" above each person's own reply, and the label
-        # was being read as "yes" -- on every page with that template.
-        after = text[b: b + 40]
-        stop = min([i for i in (after.find("."), after.find("!")) if i != -1] or [99])
-        if "?" in after[:stop]:
-            continue
+        # A field label is never an answer -- but it is often followed by one,
+        # and the answer is what to read. Four shapes, all from real pages:
+        #   "Accepting students? I hope to accept..."   (UNM: the reply is
+        #       its own sentence, caught on its own)
+        #   "Does Dr X plan to recruit ...? Yes"         (Kent State Q&A)
+        #   "Accepting Students: Not at this time"        (Rhode Island)
+        #   "Accepting Graduate Students Yes Contact ..." (Pitt)
+        label_answer = None
+        ends = [i for i in (text.find(c, b, b + 220) for c in ".!?") if i != -1]
+        if ends and text[min(ends)] == "?":
+            m_ans = ANSWER.match(text, min(ends) + 1)
+            if not m_ans:
+                continue
+            label_answer = m_ans.group(1)
+        else:
+            m_lab = LABEL_ANSWER.match(text, b)
+            if m_lab:
+                label_answer = m_lab.group(1)
+            elif LABEL_COLON.match(text, b):
+                continue
+            elif sweep.VERB.match(text, a) and text[a].isupper():
+                # "Accepting students in Clinical Science" (Virginia Tech): an
+                # area field. Clinical is a yes; another area says nothing
+                # about the clinical program, so it is not counted at all.
+                m_area = AREA_LABEL.match(text, b)
+                if m_area:
+                    if not re.search(r"clinical", m_area.group(1), re.I):
+                        continue
+                    label_answer = "yes"
         # Inside a directory's facet area, only a label followed by this
         # person's own name is about them; the rest is the filter widget.
-        status_field = False
-        if DIRECTORY_FILTER.search(near):
+        status_field = label_answer is not None
+        if DIRECTORY_FILTER.search(near) and not status_field:
             sn = surname(name)
             if not (sn and re.search(r"\b" + re.escape(sn) + r"\b", text[b: b + 70])):
                 continue
             status_field = True
-        neg = (forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
-               or bool(LIKELY_NO.search(clause)))
+        if not status_field:
+            # A menu link, not a sentence: "Faculty Accepting Graduate
+            # Students" (Georgia State, ~20 people), "Programs and Admitting
+            # Faculty" (Ohio State), "Faculty Recruiting Clinical PhD
+            # Candidates" (Milwaukee).
+            if menu_like(text, a, b):
+                continue
+            # About faculty in general -- a list's header -- not this person:
+            # "Faculty members who are interested in accepting ... are noted
+            # below" (Rowan), "all core faculty are" (Hofstra).
+            # Unless the list in the same sentence names this person: UCF's
+            # "The following faculty members are recruiting...: Dr Jacqueline
+            # Woerner, Dr Amie Newins" is a statement about Woerner.
+            if GENERIC_SUBJECT.search(text[max(0, a - 70): a]):
+                sn = surname(name)
+                if not (sn and re.search(r"\b" + re.escape(sn) + r"\b", clause)):
+                    continue
+        # About a DIFFERENT named person. "Dr Conley does not plan to accept"
+        # was credited to a colleague whose page carried it (Loyola).
+        m_who = None
+        for m_who in OTHER_PERSON.finditer(text[max(0, a - 60): a]):
+            pass
+        if m_who and name and not same_person(m_who.group(1), name):
+            continue
+        if label_answer is not None:
+            neg = label_answer.lower().startswith("n")
+        else:
+            neg = (forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
+                   or bool(LIKELY_NO.search(clause)))
+        # Recruiting, but for ANOTHER program, is a no for the clinical one:
+        # "(Not recruiting Clinical Area applicants)" (Indiana), "recruiting
+        # for the Biological and Health program only" (Pitt).
+        if NOT_CLINICAL.search(clause):
+            neg = True
+        m_only = ONLY_PROGRAM.search(clause)
+        if m_only and not re.search(r"clinical", m_only.group(1), re.I):
+            neg = True
         # The student is the one considering or seeking.
         if not neg and STUDENT_SUBJECT.search(text[max(0, a - 50): b]):
             continue
@@ -354,7 +464,9 @@ def statements(text, year, name=None):
         # currently recruiting undergraduate research assistants" (Sam
         # Houston, Maine) was read as refusing PhD students because a
         # doctoral word appeared elsewhere in the wider window.
-        obj = text[b: b + 60]
+        # 35, not 60: "Accepting RA's Clinical Experience Degrees PhD" (Arizona)
+        # reached a "PhD" further along and passed as doctoral.
+        obj = text[b: b + 35]
         if NOT_DOCTORAL.search(obj) and not DOCTORAL.search(obj):
             continue
         if NOT_DOCTORAL.search(near) and not DOCTORAL.search(near):

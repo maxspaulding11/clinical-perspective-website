@@ -52,7 +52,10 @@ CASES = [
     # --- 2026-2027: the word after it decides -----------------------------
     # UCF publishes its Fall 2027 list under "the 2026-2027 application round".
     ("The following faculty members are recruiting a new student for the 2026-2027 application "
-     "round: Dr. Jacqueline Woerner, Dr. Amie Newins.", "yes", "2027"),
+     "round: Dr. Jacqueline Woerner, Dr. Amie Newins.", "yes", "2027", "Jacqueline Woerner"),
+    # The same header on the page of someone it does NOT name says nothing about them.
+    ("The following faculty members are recruiting a new student for the 2026-2027 application "
+     "round: Dr. Jacqueline Woerner, Dr. Amie Newins.", "drop", None, "Jeffrey Bedwell"),
     ("Warren is accepting PhD applications for the 2026-2027 cycle.", "yes", "2027"),
     ("Kent will not be reviewing doctoral program applications for the 2026-2027 admissions "
      "cycle.", "no", "2027"),
@@ -117,6 +120,52 @@ CASES = [
     # A structured likelihood field (UNM): "high" is yes, "low" must be no.
     ("Lab Likelihood of taking on graduate students is high.", "yes", "undated"),
     ("Lab Likelihood of taking on graduate students is low.", "no", "undated"),
+    # --- field labels: read the ANSWER, never the label (whole-field audit) --
+    ("Website Accepting Students: Not at this time Accepting Students: Dr Weiss will not be "
+     "accepting new doctoral graduate students for the 2027-2028 academic year.", "no", "2027"),
+    ("Office Location: Chafee 108 Accepting Students: Dr Beevers will not be accepting new "
+     "doctoral graduate students for the 2027-2028 academic year.", "no", "2027",
+     "Christopher G. Beevers"),
+    ("Click Here For Representative Publications Accepting Graduate Students Yes Contact "
+     "Kathryn A. Roecklein", "yes", "undated", "Kathryn A. Roecklein"),
+    ("Accepting Graduate Students No Contact Daphne A. Henry PhD", "no", "undated",
+     "Daphne A. Henry"),
+    ("Does Dr Smith plan to recruit a doctoral student for the next incoming class? Yes",
+     "yes", "undated", "Jane Smith"),
+    # A question with no answer after it (Kent State).
+    ("Graduate Areas: Clinical - Child Clinical Does Dr Flessner plan to recruit a doctoral "
+     "student for the next incoming class? Specialty: Child and Adolescent", "drop", None,
+     "Christopher Flessner"),
+    # An area field: clinical counts, another area says nothing (Virginia Tech).
+    ("Accepting students in Clinical Science Research Center/Lab Relationships and Stress Lab "
+     "Short Bio", "yes", "undated"),
+    ("Accepting students in Cognitive Neuroscience & Biopsychology Web Link Fralin Biomedical",
+     "drop", None),
+    ("Updated: 12/01/26 Faculty Core Faculty Accepting RA's Clinical Experience Degrees Ph.D.",
+     "drop", None),
+    # --- about someone else, or about faculty in general --------------------
+    ("Dr Conley does not plan to accept a new graduate student for Fall 2027.", "drop", None,
+     "Maria Kalantzis"),
+    ("Dr Conley does not plan to accept a new graduate student for Fall 2027.", "no", "2027",
+     "Colleen Conley"),
+    ("Faculty members who are interested in accepting applications for PhD students in the "
+     "2027 application cycle are noted below.", "drop", None),
+    ("Unless otherwise noted below, all core faculty are accepting doctoral students.",
+     "drop", None),
+    # --- menus and study recruitment ---------------------------------------
+    ("FAQs for Graduate Program Applicants Faculty Accepting Graduate Students Research "
+     "Tenure-Track Faculty by Program Area Clinical", "drop", None),
+    ("Graduate PhD Program Overview Apply Programs and Admitting Faculty Behavioral "
+     "Neuroscience Program Handbook Clinical Psychology Program Handbook", "drop", None),
+    ("All Psychology Faculty Clinical Psychology Faculty Recruiting Clinical PhD Candidates "
+     "Bonita Klein-Tasman Professor", "drop", None),
+    ("Current Research Ongoing Studies Seeking Participants People Publications Contact "
+     "graduate students", "drop", None),
+    # --- recruiting for ANOTHER program is a no for clinical ----------------
+    ("Reviewing graduate applications for Fall 2027 (Not recruiting Clinical Area applicants).",
+     "no", "2027"),
+    ("For Fall 2027 applications, Dr Alvarez is recruiting for the Biological and Health "
+     "program only.", "no", "2027", "Gabriella Alvarez"),
     # --- a directory's own status label, directly before the person's name --
     ("Directors Directory Department of Psychology Not accepting students Beverly E. Thorn "
      "Filter View All Faculty & Staff Faculty (60) Staff (19)", "no", "undated", "Beverly Thorn"),
