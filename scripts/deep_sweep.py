@@ -95,6 +95,18 @@ TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervi
 # Anything else naming 2026-2027 is left ambiguous and counted on its own.
 RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|"
                         r"cycle|round)", re.I)
+# A bare year as the time of entry: "take a new graduate student in 2024"
+# (UNM). Only after a word that makes it a start date, because bare years are
+# everywhere else on a faculty page -- publications, "since 2015".
+BARE_THIS = re.compile(r"\b(?:in|for|during|beginning|starting|start|begin)\s+"
+                       r"(?:the\s+)?(?:fall\s+|autumn\s+)?2027\b", re.I)
+BARE_OTHER = re.compile(r"\b(?:in|for|during|beginning|starting|start|begin)\s+"
+                        r"(?:the\s+)?(?:fall\s+|autumn\s+|spring\s+|summer\s+)?"
+                        r"(20(?:1\d|2[0-6]))\b", re.I)
+# A structured "likelihood" field (UNM): "Likelihood of taking on graduate
+# students is high" is a yes; the same field saying "low" must not be.
+LIKELY_NO = re.compile(r"(?:likelihood|chance|probability)[^.]{0,70}?\b(?:is|are)\s+"
+                       r"(?:very\s+)?(?:low|unlikely|none|zero|minimal|slim)\b", re.I)
 BEYOND = re.compile(r"\s*(?:and\s+(?:beyond|later|after|thereafter)|onwards?|going forward)",
                     re.I)
 RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|year|class)", re.I)
@@ -136,7 +148,9 @@ def surname(name):
     return parts[-1] if parts else ""
 # Full stops inside abbreviations ended sentences early: "Fischer is NOT
 # accepting Ph." and "co-mentored with Dr." Normalised before splitting.
-ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bDr\."), "Dr"),
+# "Dr." becomes "Dr " with its space kept: "Dr.Farchione" (BU) had come out
+# as "DrFarchione".
+ABBREV = [(re.compile(r"\bPh\.\s?D\.", re.I), "PhD"), (re.compile(r"\bDr\.\s*"), "Dr "),
           (re.compile(r"\bM\.\s?A\.", re.I), "MA"), (re.compile(r"\bU\.S\."), "US"),
           (re.compile(r"\bProf\."), "Prof")]
 NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
@@ -314,6 +328,13 @@ def statements(text, year, name=None):
         # A pointer to where the answer lives, not the answer.
         if CONDITIONAL.search(text[max(0, a - 40): a]):
             continue
+        # A question is a field label, never an answer. UNM's profiles carry
+        # "Accepting students?" above each person's own reply, and the label
+        # was being read as "yes" -- on every page with that template.
+        after = text[b: b + 40]
+        stop = min([i for i in (after.find("."), after.find("!")) if i != -1] or [99])
+        if "?" in after[:stop]:
+            continue
         # Inside a directory's facet area, only a label followed by this
         # person's own name is about them; the rest is the filter widget.
         status_field = False
@@ -322,7 +343,8 @@ def statements(text, year, name=None):
             if not (sn and re.search(r"\b" + re.escape(sn) + r"\b", text[b: b + 70])):
                 continue
             status_field = True
-        neg = forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
+        neg = (forced_neg or bool(NEG_NEAR.search(text[max(0, a - 40): a]))
+               or bool(LIKELY_NO.search(clause)))
         # The student is the one considering or seeking.
         if not neg and STUDENT_SUBJECT.search(text[max(0, a - 50): b]):
             continue
@@ -381,7 +403,9 @@ def _which_cycle(clause, near, ctx, cyc, year):
         return str(year)
     if AMBIG_YEAR.search(clause):
         return "ambiguous:" + AMBIG_YEAR.search(clause).group(0)
-    m = OTHER_YEAR.search(clause) or OTHER_EXTRA.search(clause)
+    if BARE_THIS.search(clause):
+        return str(year)
+    m = OTHER_YEAR.search(clause) or OTHER_EXTRA.search(clause) or BARE_OTHER.search(clause)
     if m:
         # "for Fall 2026 and beyond" (Utah) names an earlier cycle and every
         # one after it, so it is a statement about this cycle too -- not an
@@ -420,7 +444,8 @@ def verdict(stmts, year):
 
 
 def read_person(f, dead, year):
-    rec = {"name": f["name"], "profile": f.get("url"), "pages": [], "statements": []}
+    rec = {"name": f["name"], "id": f.get("id"), "profile": f.get("url"),
+           "pages": [], "statements": []}
     url = f.get("url") or ""
     if not url.startswith(("http://", "https://")):
         rec["verdict"] = "no-profile"
@@ -450,7 +475,33 @@ def read_person(f, dead, year):
     return rec
 
 
-def targets(programs):
+def interleave(jobs):
+    """Order the work so consecutive jobs hit DIFFERENT universities.
+
+    Requests to one university go one at a time (that is the politeness
+    rule), so a queue ordered program by program left every worker waiting on
+    the same host's lock while the others sat idle. Fine for 364 faculty;
+    for the whole field it would have meant hours. Round-robin by host keeps
+    the workers on different universities and the per-host rule intact.
+    """
+    by_host = collections.defaultdict(collections.deque)
+    for j in jobs:
+        by_host[urllib.parse.urlsplit(j[2].get("url") or "").netloc].append(j)
+    queues = sorted(by_host.values(), key=len, reverse=True)
+    out = []
+    while queues:
+        for q in queues:
+            out.append(q.popleft())
+        queues = [q for q in queues if q]
+    return out
+
+
+def targets(programs, everything=False):
+    """The programs to read. By default the 39 whose program page publishes
+    no list and points at faculty instead; with everything=True, every program
+    with a roster, so faculty pages can be checked against published lists."""
+    if everything:
+        return [(p, p["status"]) for p in programs]
     out = []
     for p in programs:
         if p["status"] != "pending":
@@ -470,6 +521,8 @@ def main():
     ap.add_argument("--limit", type=int, help="first N target programs only")
     ap.add_argument("--year", type=int, default=2027)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--all", action="store_true",
+                    help="every program with a roster, not just the no-list ones")
     args = ap.parse_args()
 
     programs = json.load(io.open(os.path.join(SITE, "data", "programs.json"),
@@ -480,7 +533,7 @@ def main():
     if os.path.exists(URLCACHE):
         dead = set(json.load(io.open(URLCACHE, encoding="utf-8")).get("dead", []))
 
-    tg = targets(programs)
+    tg = targets(programs, everything=args.all)
     if args.program:
         tg = [t for t in tg if t[0]["id"] in args.program]
     if args.limit:
@@ -489,13 +542,16 @@ def main():
     for f in profs:
         roster[(f["school"], f["program"])].append(f)
 
-    jobs = [(p, why, f) for p, why in tg for f in roster[(p["school"], p["program"])]]
+    jobs = interleave([(p, why, f) for p, why in tg
+                       for f in roster[(p["school"], p["program"])]])
     print(f"{len(tg)} programs, {len(jobs)} faculty to read "
           f"(one request at a time per university, {PAUSE}s apart)")
 
     os.makedirs(OUT_DIR, exist_ok=True)
     stamp = datetime.date.today().isoformat()
-    out = os.path.join(OUT_DIR, f"deep-{stamp}.json")
+    # The whole-field run gets its own file, so it never overwrites the
+    # no-list run that apply_deep.py has already put on the site.
+    out = os.path.join(OUT_DIR, f"deep-{'all-' if args.all else ''}{stamp}.json")
 
     def build_report():
         rep = []

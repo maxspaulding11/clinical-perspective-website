@@ -1,0 +1,265 @@
+# -*- coding: utf-8 -*-
+"""What every faculty page in the field says, measured against the programs.
+
+cycle_metrics.py describes programs: who published a list, how hard it was to
+find. This describes PEOPLE, from deep_sweep.py --all, which reads every
+faculty member's own page across all 258 programs. That makes questions
+answerable that a program page alone cannot:
+
+  agreement      Where a program published a list, does each faculty
+                 member's own page say the same thing?
+  only-own-page  Who states their status on their own page but appears on no
+                 program list at all?
+  behind         Who is on a current program list, while their own page still
+                 describes an earlier cycle? (UCLA's Lara Ray: listed as
+                 accepting for Fall 2027, own page still says Fall 2026.)
+  staleness      How many cycles out of date are the stale pages?
+  where          Is the statement on the profile or on a lab site?
+  how            Which verbs and which year formats do individual faculty use?
+
+RECORD ONLY, like the rest of the deep sweep. Reads the newest
+Tracker Snapshots/deep/deep-all-*.json and writes field-metrics-<date>.json
+beside it.
+
+    python scripts/field_metrics.py
+"""
+import collections
+import datetime
+import glob
+import io
+import json
+import os
+import re
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE)
+DEEP = os.path.join(os.path.dirname(SITE), "Tracker Snapshots", "deep")
+
+# Verb families as individual faculty actually use them, checked in order:
+# the first that matches the quote names it.
+VERBS = [
+    ("accepting", r"\baccept(?:ing|s|ed)?\b"),
+    ("reviewing applications", r"\breview(?:ing|s)?\b"),
+    ("considering applications", r"\bconsider(?:ing|s)?\b"),
+    ("recruiting", r"\brecruit(?:ing|s)?\b"),
+    ("taking a student", r"\btak(?:ing|e|es)\b"),
+    ("admitting", r"\badmit(?:ting|s)?\b"),
+    ("plans / hopes / intends", r"\b(?:plan|hope|intend|expect)\w*\b"),
+    ("seeking", r"\bseek(?:ing|s)?\b"),
+    ("has an opening", r"\bopenings?\b|\bspace\b|\bslots?\b"),
+    ("mentoring", r"\bmentor(?:ing|s)?\b|\bsupervis\w*"),
+]
+# Year formats, for statements naming this cycle.
+FORMATS = [
+    ("Fall 2027", r"\bfall\s+2027\b"),
+    ("fall of 2027", r"\bfall\s+of\s+2027\b"),
+    ("Fall, 2027", r"\bfall,\s*2027\b"),
+    ("2027-2028", r"\b2027\s*[-–/]\s*2028\b"),
+    ("2027-28", r"\b2027\s*[-–/]\s*28\b"),
+    ("Autumn 2027", r"\bautumn\s+2027\b"),
+    ("2026-2027 application cycle", r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|cycle|round)"),
+    ("2027 admission / entry", r"\b2027\s+(?:admissions?|entry|matriculation|cohort)\b|"
+                               r"(?:entering|incoming)\s+class\s+(?:of\s+)?2027"),
+    ("in 2027", r"\b(?:in|for|beginning|starting)\s+2027\b"),
+]
+
+
+def official_index(programs, star_map):
+    """professor id -> (program id, field) for every published list."""
+    out = {}
+    for p in programs:
+        if p.get("status") != "posted":
+            continue
+        for field in ("accepting", "maybe", "notAccepting"):
+            for n in p.get(field) or []:
+                pid = star_map.get(f"{p['school']}|||{p['program']}|||{n}")
+                if pid:
+                    out[pid] = (p["id"], field)
+    return out
+
+
+def cycles_old(label, year):
+    """How many cycles behind a stale statement is: 'Fall 2026' -> 1."""
+    yrs = [int(y) for y in re.findall(r"20\d\d", label)]
+    if not yrs:
+        return None
+    # "2025-2026" describes entry in fall 2025 under "academic year" usage,
+    # but the earliest year is the safest single number to report.
+    return max(0, year - min(yrs))
+
+
+def compute(deep, programs, star_map, year):
+    P = {p["id"]: p for p in programs}
+    off = official_index(programs, star_map)
+
+    people = [(prog, person) for prog in deep["programs"] for person in prog["people"]]
+    verdicts = collections.Counter(person["verdict"] for _, person in people)
+    read = sum(1 for _, x in people if any(pg["status"] == "ok" for pg in x["pages"]))
+
+    def dated(person):
+        return next((s for s in person["statements"] if s["year"] == str(year)), None)
+
+    # --- coverage -----------------------------------------------------------
+    said = [x for _, x in people if x["verdict"] in
+            ("accepting", "not-accepting", "conflicting")]
+    undated = [x for _, x in people if x["verdict"].endswith("-undated")]
+    coverage = {
+        "faculty_in_field": len(people),
+        "pages_read": read,
+        "unreadable": verdicts.get("unreadable", 0),
+        "blocked_by_robots_txt": verdicts.get("robots-disallowed", 0),
+        "dead_profile_link": verdicts.get("dead-profile", 0),
+        "state_status_for_this_cycle": len(said),
+        "state_status_without_a_year": len(undated),
+        "only_describe_an_earlier_cycle": verdicts.get("stale-only", 0),
+        "say_nothing_either_way": verdicts.get("no-statement", 0),
+        "pct_of_readable_pages_naming_this_cycle":
+            round(100 * len(said) / read, 1) if read else None,
+    }
+
+    # --- by program type ----------------------------------------------------
+    by_status = collections.defaultdict(lambda: collections.Counter())
+    for prog, x in people:
+        st = P.get(prog["id"], {}).get("status", "?")
+        by_status[st]["faculty"] += 1
+        if x["verdict"] in ("accepting", "not-accepting", "conflicting"):
+            by_status[st]["state_this_cycle"] += 1
+    by_degree = collections.defaultdict(lambda: collections.Counter())
+    for prog, x in people:
+        deg = "PsyD" if "psyd" in prog["id"] else "PhD"
+        by_degree[deg]["faculty"] += 1
+        if x["verdict"] in ("accepting", "not-accepting", "conflicting"):
+            by_degree[deg]["state_this_cycle"] += 1
+
+    # --- agreement with published lists ------------------------------------
+    agree, disagree, page_silent, page_behind = [], [], 0, []
+    only_own_page = []
+    for prog, x in people:
+        pid = x.get("id")
+        on = off.get(pid)
+        s = dated(x)
+        stale = [st for st in x["statements"] if st["year"].startswith("other:")]
+        if on and on[0] == prog["id"]:
+            listed = on[1]
+            if s:
+                page_says = "accepting" if s["says"] == "yes" else "notAccepting"
+                same = (page_says == listed) or (listed == "maybe")
+                (agree if same else disagree).append(
+                    {"program": prog["id"], "name": x["name"], "list": listed,
+                     "page": page_says, "quote": s["quote"], "url": s["url"]})
+            elif stale and not s:
+                page_behind.append({"program": prog["id"], "name": x["name"],
+                                    "list": listed, "page_names": stale[0]["year"][6:],
+                                    "url": stale[0]["url"]})
+            else:
+                page_silent += 1
+        elif s and P.get(prog["id"], {}).get("status") == "posted":
+            only_own_page.append({"program": prog["id"], "name": x["name"],
+                                  "says": s["says"], "quote": s["quote"], "url": s["url"]})
+    agreement = {
+        "listed_faculty_whose_page_names_this_cycle": len(agree) + len(disagree),
+        "agree_with_the_list": len(agree),
+        "disagree_with_the_list": len(disagree),
+        "listed_but_page_silent": page_silent,
+        "listed_but_page_still_on_an_earlier_cycle": len(page_behind),
+        "state_status_on_own_page_but_on_no_program_list": len(only_own_page),
+        "disagreements": disagree,
+        "page_behind_list": page_behind[:40],
+        "only_on_own_page": only_own_page[:60],
+    }
+
+    # --- staleness ----------------------------------------------------------
+    ages = collections.Counter()
+    oldest = None
+    for prog, x in people:
+        if x["verdict"] != "stale-only":
+            continue
+        lab = x["statements"][0]["year"][6:]
+        n = cycles_old(lab, year)
+        if n is not None:
+            ages[n] += 1
+            if oldest is None or n > oldest[0]:
+                oldest = (n, prog["id"], x["name"], lab, x["statements"][0]["url"])
+    staleness = {
+        "stale_pages_by_cycles_out_of_date": {str(k): v for k, v in sorted(ages.items())},
+        "oldest": ({"cycles_out_of_date": oldest[0], "program": oldest[1],
+                    "name": oldest[2], "names": oldest[3], "url": oldest[4]}
+                   if oldest else None),
+    }
+
+    # --- where and how ------------------------------------------------------
+    where = collections.Counter()
+    verbs = collections.Counter()
+    formats = collections.Counter()
+    for _, x in people:
+        s = dated(x)
+        if not s:
+            continue
+        where["own profile" if s["url"] == x.get("profile") else "lab or personal site"] += 1
+        q = s["quote"]
+        verbs[next((name for name, rx in VERBS if re.search(rx, q, re.I)), "other")] += 1
+        formats[next((name for name, rx in FORMATS if re.search(rx, q, re.I)),
+                     "cycle named nearby, not in the sentence")] += 1
+
+    return {
+        "coverage": coverage,
+        "by_program_status": {k: dict(v) for k, v in by_status.items()},
+        "by_degree": {k: dict(v) for k, v in by_degree.items()},
+        "agreement_with_published_lists": agreement,
+        "staleness": staleness,
+        "where_statements_live": dict(where),
+        "verbs_faculty_use": dict(verbs.most_common()),
+        "year_formats_faculty_use": dict(formats.most_common()),
+    }
+
+
+def latest_all():
+    files = sorted(glob.glob(os.path.join(DEEP, "deep-all-*.json")))
+    return files[-1] if files else None
+
+
+def main():
+    f = latest_all()
+    if not f:
+        print("no deep-all-*.json yet -- run: python scripts/deep_sweep.py --all")
+        return 1
+    deep = json.load(io.open(f, encoding="utf-8"))
+    if not deep.get("complete"):
+        print(f"{os.path.basename(f)} is partial ({deep.get('faculty_read')} of "
+              f"{deep.get('faculty_total')}); counts below are provisional\n")
+    data = json.load(io.open(os.path.join(SITE, "data", "programs.json"), encoding="utf-8"))
+    star_map = json.load(io.open(os.path.join(SITE, "data", "star-map.json"),
+                                 encoding="utf-8"))["map"]
+    year = int(re.search(r"\d{4}", data.get("cycle", "Fall 2027")).group(0))
+    m = compute(deep, data["programs"], star_map, year)
+
+    out = os.path.join(DEEP, f"field-metrics-{datetime.date.today().isoformat()}.json")
+    with io.open(out, "w", encoding="utf-8") as fh:
+        json.dump({"_readme": "Written by Website/scripts/field_metrics.py from "
+                              f"{os.path.basename(f)}. RECORD ONLY.", **m},
+                  fh, indent=1, ensure_ascii=False)
+    print(f"wrote {out}\n")
+    for section in ("coverage", "by_program_status", "by_degree"):
+        print(section.upper().replace("_", " "))
+        for k, v in m[section].items():
+            print(f"  {k:<48} {v}")
+        print()
+    a = m["agreement_with_published_lists"]
+    print("AGREEMENT WITH PUBLISHED LISTS")
+    for k, v in a.items():
+        if not isinstance(v, list):
+            print(f"  {k:<48} {v}")
+    print("\nSTALENESS")
+    print(f"  {m['staleness']['stale_pages_by_cycles_out_of_date']}")
+    print(f"  oldest: {m['staleness']['oldest']}")
+    for section in ("where_statements_live", "verbs_faculty_use", "year_formats_faculty_use"):
+        print("\n" + section.upper().replace("_", " "))
+        for k, v in m[section].items():
+            print(f"  {v:>5}  {k}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

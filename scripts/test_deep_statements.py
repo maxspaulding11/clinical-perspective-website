@@ -103,6 +103,20 @@ CASES = [
     # "graduate students" inside "undergraduate students".
     ("Director, CARE Lab Curriculum Vitae ORCID Currently accepting undergraduate students Not "
      "currently accepting undergraduate students Tags: Clinical Samples", "drop", None),
+    # --- a "Accepting students?" field label, and the answer after it (UNM) --
+    ("Implementation strategies to improve the healthcare system Profile: Accepting students?",
+     "drop", None),
+    ("Profile: Accepting students? Dr. Erickson will not be accepting a new student for Fall "
+     "2026.", "no", "other"),
+    ("Profile: Accepting students? I hope to accept a new graduate student to begin Fall 2027 "
+     "and so will be reviewing applications.", "yes", "2027"),
+    # A bare year after "in" is a start date (UNM).
+    ("Opportunities for Future Graduate Students Dr. Smith does not plan to take a new graduate "
+     "student in 2024.", "no", "other"),
+    ("I plan to take a new graduate student in 2027.", "yes", "2027"),
+    # A structured likelihood field (UNM): "high" is yes, "low" must be no.
+    ("Lab Likelihood of taking on graduate students is high.", "yes", "undated"),
+    ("Lab Likelihood of taking on graduate students is low.", "no", "undated"),
     # --- a directory's own status label, directly before the person's name --
     ("Directors Directory Department of Psychology Not accepting students Beverly E. Thorn "
      "Filter View All Faculty & Staff Faculty (60) Staff (19)", "no", "undated", "Beverly Thorn"),
