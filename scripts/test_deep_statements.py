@@ -166,6 +166,15 @@ CASES = [
      "no", "2027"),
     ("For Fall 2027 applications, Dr Alvarez is recruiting for the Biological and Health "
      "program only.", "no", "2027", "Gabriella Alvarez"),
+    # --- third whole-field audit --------------------------------------------
+    ("Dr Farris WILL be reviewing applications for admissions for the Clinical Psychology PhD "
+     "program for Fall 2027.", "drop", None, "Brianna Altman"),
+    ("Her teaching style emphasizes creating a safe and welcoming environment for students in "
+     "the PhD program.", "drop", None),
+    ("Health related quality of life of rural clients seeking telepsychology services for "
+     "graduate students.", "drop", None),
+    ("For future Clinical Psychology PhD applicants, Dr Stough is not planning on accepting a "
+     "graduate student for the 202 6-2027 school year.", "no", "other", "Cathy Stough"),
     # --- second whole-field audit -------------------------------------------
     ("Dr Schiffman is not accepting PhD students for Fall 2027. However, Dr Martin is "
      "accepting students and the UCI Psychological Sciences Department is accepting PhD "

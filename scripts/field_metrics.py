@@ -66,6 +66,22 @@ FORMATS = [
 ]
 
 
+# How a "no" is put, most specific first. Counted over every no-statement.
+NO_WAYS = [
+    ("a status field (Accepting: No / Not taking new students)",
+     r"accepting (?:graduate )?students:?\s*no\b|accepting students\?\s*no|"
+     r"^\s*not (?:currently )?(?:taking|accepting) (?:new )?students\.?\s*$|"
+     r"not taking new students"),
+    ("will not be reviewing applications", r"(?:not|n't) be reviewing|not reviewing"),
+    ("not accepting / not taking", r"not (?:currently )?(?:be )?(?:accepting|taking)"),
+    ("does not plan to", r"(?:not|n't) plan(?:ning)? (?:on|to)"),
+    ("no longer", r"no longer"),
+    ("lab is full / no openings", r"lab is full|no (?:new )?(?:openings?|space|slots?)"),
+    ("does not admit / mentor students at all", r"do(?:es)? not (?:admit|accept|mentor|train)"),
+    ("recruiting for another program only", r"only|not recruiting clinical"),
+]
+
+
 def official_index(programs, star_map):
     """professor id -> (program id, field) for every published list."""
     out = {}
@@ -203,8 +219,56 @@ def compute(deep, programs, star_map, year):
         formats[next((name for name, rx in FORMATS if re.search(rx, q, re.I)),
                      "cycle named nearby, not in the sentence")] += 1
 
+    # --- how hard it is to find out -----------------------------------------
+    # Per program, the easiest place an applicant can learn who is taking
+    # students: the program's own list; else faculty pages (how many of them
+    # say so); else nowhere at all.
+    tiers = collections.Counter()
+    page_share = collections.Counter()
+    silent_programs = []
+    for prog in deep["programs"]:
+        p = P.get(prog["id"], {})
+        n = len(prog["people"])
+        stating = sum(1 for x in prog["people"] if dated(x))
+        if p.get("status") == "posted":
+            tiers["program publishes a list"] += 1
+            continue
+        if stating:
+            tiers["no list; some faculty pages say"] += 1
+            share = stating / n if n else 0
+            page_share["most faculty pages say (50%+)" if share >= .5 else
+                       "a few faculty pages say (under 50%)"] += 1
+        else:
+            tiers["no list; no faculty page says either"] += 1
+            silent_programs.append({"program": prog["id"], "faculty": n})
+    findability = {
+        "programs_by_easiest_source": dict(tiers),
+        "no_list_programs_by_faculty_page_share": dict(page_share),
+        "silent_programs": sorted(silent_programs, key=lambda r: -r["faculty"]),
+    }
+
+    # --- faculty with no page of their own -----------------------------------
+    shared = [x for _, x in people if x.get("shared_page")]
+    no_own_page = {
+        "faculty_whose_profile_is_a_shared_listing": len(shared),
+        "distinct_shared_pages": len({x.get("profile") for x in shared}),
+        "of_whom_their_entry_states_a_status": sum(1 for x in shared if x["statements"]),
+    }
+
+    # --- how faculty say no ---------------------------------------------------
+    no_ways = collections.Counter()
+    for _, x in people:
+        for s in x["statements"]:
+            if s["says"] != "no":
+                continue
+            q = s["quote"]
+            no_ways[next((lab for lab, rx in NO_WAYS if re.search(rx, q, re.I)), "other")] += 1
+
     return {
         "coverage": coverage,
+        "findability": findability,
+        "no_page_of_their_own": no_own_page,
+        "ways_of_saying_no": dict(no_ways.most_common()),
         "by_program_status": {k: dict(v) for k, v in by_status.items()},
         "by_degree": {k: dict(v) for k, v in by_degree.items()},
         "agreement_with_published_lists": agreement,
@@ -241,7 +305,7 @@ def main():
                               f"{os.path.basename(f)}. RECORD ONLY.", **m},
                   fh, indent=1, ensure_ascii=False)
     print(f"wrote {out}\n")
-    for section in ("coverage", "by_program_status", "by_degree"):
+    for section in ("coverage", "no_page_of_their_own", "by_program_status", "by_degree"):
         print(section.upper().replace("_", " "))
         for k, v in m[section].items():
             print(f"  {k:<48} {v}")
@@ -251,10 +315,16 @@ def main():
     for k, v in a.items():
         if not isinstance(v, list):
             print(f"  {k:<48} {v}")
+    fd = m["findability"]
+    print("\nHOW HARD IT IS TO FIND OUT (per program)")
+    for k, v in {**fd["programs_by_easiest_source"],
+                 **fd["no_list_programs_by_faculty_page_share"]}.items():
+        print(f"  {k:<48} {v}")
     print("\nSTALENESS")
     print(f"  {m['staleness']['stale_pages_by_cycles_out_of_date']}")
     print(f"  oldest: {m['staleness']['oldest']}")
-    for section in ("where_statements_live", "verbs_faculty_use", "year_formats_faculty_use"):
+    for section in ("where_statements_live", "verbs_faculty_use", "year_formats_faculty_use",
+                    "ways_of_saying_no"):
         print("\n" + section.upper().replace("_", " "))
         for k, v in m[section].items():
             print(f"  {v:>5}  {k}")

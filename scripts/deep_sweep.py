@@ -109,7 +109,8 @@ LIKELY_NO = re.compile(r"(?:likelihood|chance|probability)[^.]{0,70}?\b(?:is|are
                        r"(?:very\s+)?(?:low|unlikely|none|zero|minimal|slim)\b", re.I)
 BEYOND = re.compile(r"\s*(?:and\s+(?:beyond|later|after|thereafter)|onwards?|going forward)",
                     re.I)
-RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|year|class)", re.I)
+RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|school\s+year|year|class)",
+                        re.I)
 AMBIG_YEAR = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\b", re.I)
 # Earlier cycles written as "fall of 2026", "Fall, 2025", or "the 2022
 # application / 2023 admission cycle" (Utah). OTHER_YEAR below only knew
@@ -120,7 +121,8 @@ OTHER_EXTRA = re.compile(r"(?:fall|autumn)\s*(?:of\s+|,\s*)(?:20(?:1\d|2[0-6]))\
 # "treatment-seeking": ETSU's project on "Help Seeking during Suicidal Crises"
 # read as a professor seeking students.
 NOT_RECRUITING = re.compile(r"(?:help|care|treatment|service|information)[- ]seeking|"
-                            r"seeking (?:help|care|treatment|services|support)", re.I)
+                            r"seeking\s+(?:\w+\s+)?(?:help|care|treatment|services?|support)",
+                            re.I)
 # Publication lists. A citation is never an admissions statement, and its
 # title words -- "suicidal adolescents", "therapists' eyes" -- were read as
 # one (Adelphi).
@@ -164,7 +166,7 @@ GENERIC_SUBJECT = re.compile(r"\b(?:faculty(?:\s+members)?|all\s+(?:core\s+)?fac
 # Only a name that is the SUBJECT: "Adjunct Professor. Not currently
 # accepting" (Rowan) is a title and a sentence end, not a "Professor Not".
 OTHER_PERSON = re.compile(r"\b(?:Dr|Prof|Professor)\s+([A-Z][A-Za-z'\-]+)"
-                          r"(?=\s+(?:[A-Z][A-Za-z'\-]+\s+)?(?:is|will|does|did|has|had|"
+                          r"(?=\s+(?:[A-Z][A-Za-z'\-]+\s+)?(?i:is|will|does|did|has|had|"
                           r"plans?|was|would|may|might|can|cannot|currently|anticipates|"
                           r"expects|hopes|intends)\b)")
 NOT_CLINICAL = re.compile(r"\bnot\s+recruiting\s+clinical\b", re.I)
@@ -191,7 +193,9 @@ FIELD_WORD = re.compile(r"developmental|social|cognitive|neuroscience|quantitati
 # methods", "seeking training in MRI methods".
 BAD_OBJECT = re.compile(r"\s*(?:to\s+(?!(?:accept|take|recruit|admit|mentor|work|supervise|"
                         r"bring|add|welcome|have|hire)\b)\w+|certification|training|research\b|"
-                        r"funding|grants?\b|manuscripts?|papers?\b|articles?\b|!)", re.I)
+                        r"funding|grants?\b|manuscripts?|papers?\b|articles?\b|!|"
+                        r"(?:and\s+\w+\s+)?(?:environment|atmosphere|space|community|"
+                        r"classroom|culture)\b)", re.I)
 # "The lab does not admit graduate students directly": a pointer to the
 # program's admissions, not a refusal (Southern Miss).
 DIRECTLY = re.compile(r"\badmit\w*\b[^.]{0,40}\bdirectly\b", re.I)
@@ -502,7 +506,7 @@ def statements(text, year, name=None, listing=False):
         # About a DIFFERENT named person. "Dr Conley does not plan to accept"
         # was credited to a colleague whose page carried it (Loyola).
         m_who = None
-        for m_who in OTHER_PERSON.finditer(text[max(0, a - 60): a]):
+        for m_who in OTHER_PERSON.finditer(text[max(0, a - 60): b]):
             pass
         if m_who and name and not same_person(m_who.group(1), name):
             continue
