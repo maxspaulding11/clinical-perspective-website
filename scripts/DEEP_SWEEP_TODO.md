@@ -13,6 +13,15 @@ against.
 
 ## Next season, in order
 
+This is the way the user chose to do it in December 2026. Keep to it.
+
+**How unreadable pages are handled — the user's decision:**
+- If the failure is on our side (cookies, certificates, PDFs, a dropped
+  connection, a dead link in our data), fix it.
+- If the university keeps automated readers out (403, bot check, sign-in,
+  robots.txt), never work around it. Those professors go on a spreadsheet
+  for the user to check by hand, most useful first.
+
 1. **Not before mid-October.** Faculty update their pages after programs
    post lists (last cycle 72% of posting dates were in September). Running
    earlier mostly finds last year's sentences.
@@ -23,32 +32,50 @@ against.
 3. **Tests first:** `python scripts/test_deep_statements.py` must print
    "N of N correct". Every case is read twice — for its own cycle and with
    every year moved on by one — so a year hard-coded into a pattern fails
-   here, not on 2,668 pages.
-4. **The no-list programs** (shown on the site):
+   here, not on 2,668 pages. Run without `-I`: `truststore` is a
+   user-installed package and `python -I` hides it.
+4. **Fix dead links BEFORE the big run**, so the run reads the right pages:
+   `python scripts/check_profile_urls.py` (finds 404/410s), then
+   `python scripts/find_moved_profiles.py`. Read
+   `scripts/moved-profiles.json` and reject matches that only *mention* the
+   person (a news item, a signature, a contact line, a mentor list); then
+   `python scripts/find_moved_profiles.py --apply`. Commit, push.
+5. **The no-list programs** (the part shown on the site):
    `python -u scripts/deep_sweep.py > "../Tracker Snapshots/deep/deep-run.log" 2>&1`,
-   audit (step 6), then `python scripts/apply_deep.py --dry-run`, then
+   audit (step 7), then `python scripts/apply_deep.py --dry-run`, then
    without `--dry-run`, then build.
-5. **The whole field** (record only — never applied to the site):
+6. **The whole field, ONCE** (record only — never applied to the site):
    `python -u scripts/deep_sweep.py --all --workers 16 > "../Tracker Snapshots/deep/deep-all-run.log" 2>&1`.
-   About ten minutes, run it in the background; the last few slow
-   universities take longest. Saves every 25 people, so a stall loses little.
-6. **Audit, every time:** `python scripts/field_metrics.py`, then
+   About ten minutes, in the background; the last few slow universities
+   take longest. Saves every 25 people, so a stall loses little. See "Run
+   the whole field ONCE a season" below for why.
+7. **Audit:** `python scripts/field_metrics.py`, then
    `python scripts/audit_deep.py`. Read every line. Each wrong reading goes
-   into `test_deep_statements.py` with its right answer; fix; re-run; audit
-   again until a pass finds nothing new. In December 2026 that took three
-   rounds and moved list/page disagreements from 14 to 1. Counts are not
-   trustworthy before this is done.
-7. **Then the numbers:** `field_metrics.py` and `cycle_metrics.py`; compare
-   with `data/archive/deep-sweep-fall-2027.json`; write the new season's
-   baseline with `python scripts/field_metrics.py --archive` (counts only).
-8. **Dead links:** `python scripts/find_moved_profiles.py` looks for each
-   dead profile's new page on the university's own pages; read
-   `scripts/moved-profiles.json` (reject matches that only *mention* the
-   person — a news item, a signature, a contact line), then `--apply`.
-9. **The manual list:** `python scripts/manual_check_list.py` writes
-   `../Tracker Snapshots/deep/manual-check-<cycle>.csv` — every professor
-   whose university keeps automated readers out, most useful first, with
-   empty columns for what a person finds.
+   into `test_deep_statements.py` with its right answer; fix; check the fix
+   with a `--program` trial on the affected programs (writes `trial-*.json`,
+   touches nothing else). Do NOT re-run the whole field for each fix. If the
+   fixes add up to needing one more full run, run it once and then
+   `python scripts/carry_forward.py OLD.json NEW.json` to keep the earlier
+   reading of any page that now refuses. In December 2026 three audit rounds
+   moved list/page disagreements from 14 to 1. Counts are not trustworthy
+   before this is done.
+8. **Check any list/page conflict live** before calling it real: open both
+   the program's page and the professor's page. (Fall 2027: only Indiana's
+   Ehren Newman was real.)
+9. **The numbers:** `field_metrics.py` and `cycle_metrics.py`; compare with
+   `data/archive/deep-sweep-fall-2027.json`; then
+   `python scripts/field_metrics.py --archive` writes this season's
+   counts-only baseline into `data/archive/`. Commit it.
+10. **The manual list for the user:** `python scripts/manual_check_list.py`
+    writes `../Tracker Snapshots/deep/manual-check-<cycle>.csv` — every
+    professor whose university keeps automated readers out, sorted
+    "1 - only source" (no program list; the user's check is the only way to
+    know) → "2 - not on program list" → "3 - already on program list" →
+    "4 - cohort/closed program" (skip). Send it to the user. It has empty
+    columns for Yes / No / Not stated, the exact words, and the date.
+11. **Read the user's answers back** when they return the filled sheet. No
+    importer exists yet (Fall 2027 was the first); write one then, rather
+    than retyping. Their answers are record only unless they say otherwise.
 
 ## Run the whole field ONCE a season
 
