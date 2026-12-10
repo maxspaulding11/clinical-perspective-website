@@ -56,7 +56,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    files = sorted(glob.glob(os.path.join(DEEP, "deep-*.json")))
+    # Only the no-list runs. The whole-field run (deep-all-*.json) is record
+    # only, and its name sorts after theirs, so a plain "deep-*.json" would
+    # have picked it and put it on the site.
+    files = sorted(f for f in glob.glob(os.path.join(DEEP, "deep-*.json"))
+                   if not os.path.basename(f).startswith("deep-all-"))
     if not files:
         print("no deep sweep findings to apply")
         return 1

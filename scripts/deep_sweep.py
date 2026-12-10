@@ -31,6 +31,7 @@ import argparse
 import collections
 import concurrent.futures as cf
 import datetime
+import functools
 import html as html_mod
 import io
 import json
@@ -38,6 +39,7 @@ import os
 import re
 import sys
 import threading
+import types
 import time
 import urllib.error
 import urllib.parse
@@ -93,31 +95,24 @@ TRIGGER_NEG = re.compile(r"\bdo(?:es)? not\s+(?:admit|take|accept|mentor|supervi
 #   Rochester names this cycle "the 2027-2028 academic year", so its "2026-2027
 #   academic year" is the cycle before.
 # Anything else naming 2026-2027 is left ambiguous and counted on its own.
-RANGE_THIS = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:(?:graduate|doctoral|phd)\s+)?"
-                        r"(?:application|admissions?|"
-                        r"cycle|round)", re.I)
+#
+# Every pattern that names a year is built by year_patterns(year) below, from
+# the cycle being read (--year), so the same rules work for Fall 2028 next
+# season. The examples in these comments use the Fall 2027 cycle they came
+# from: "2026-2027" means "the year before the cycle, to the cycle".
+#
 # A bare year as the time of entry: "take a new graduate student in 2024"
 # (UNM). Only after a word that makes it a start date, because bare years are
 # everywhere else on a faculty page -- publications, "since 2015".
-BARE_THIS = re.compile(r"\b(?:in|for|during|beginning|starting|start|begin)\s+"
-                       r"(?:the\s+)?(?:fall\s+|autumn\s+)?2027\b", re.I)
-BARE_OTHER = re.compile(r"\b(?:in|for|during|beginning|starting|start|begin)\s+"
-                        r"(?:the\s+)?(?:fall\s+|autumn\s+|spring\s+|summer\s+)?"
-                        r"(20(?:1\d|2[0-6]))\b", re.I)
 # A structured "likelihood" field (UNM): "Likelihood of taking on graduate
 # students is high" is a yes; the same field saying "low" must not be.
 LIKELY_NO = re.compile(r"(?:likelihood|chance|probability)[^.]{0,70}?\b(?:is|are)\s+"
                        r"(?:very\s+)?(?:low|unlikely|none|zero|minimal|slim)\b", re.I)
 BEYOND = re.compile(r"\s*(?:and\s+(?:beyond|later|after|thereafter)|onwards?|going forward)",
                     re.I)
-RANGE_LAST = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:academic\s+year|school\s+year|year|class)",
-                        re.I)
-AMBIG_YEAR = re.compile(r"\b2026\s*[-–/]\s*(?:20)?27\b", re.I)
 # Earlier cycles written as "fall of 2026", "Fall, 2025", or "the 2022
-# application / 2023 admission cycle" (Utah). OTHER_YEAR below only knew
-# "Fall 2026" and plain ranges.
-OTHER_EXTRA = re.compile(r"(?:fall|autumn)\s*(?:of\s+|,\s*)(?:20(?:1\d|2[0-6]))\b|"
-                         r"\b20(?:1\d|2[0-5])\s+(?:application|admissions?)\b", re.I)
+# application / 2023 admission cycle" (Utah) are OTHER_EXTRA in
+# year_patterns(); OTHER_YEAR there only knew "Fall 2026" and plain ranges.
 # A professor recruiting is not "help-seeking", "care-seeking" or
 # "treatment-seeking": ETSU's project on "Help Seeking during Suicidal Crises"
 # read as a professor seeking students.
@@ -255,9 +250,40 @@ NEG = re.compile(r"\b(?:not|no longer|won'?t|will not|isn'?t|aren'?t|unable to|"
                  r"review|consider|admit|seek|mentor|supervis|open|plan)", re.I)
 NO_OPENINGS = re.compile(r"\bno\s+(?:new\s+)?(?:openings?|space|slots?|positions?)\b|"
                          r"\bsabbatical\b|\bon leave\b|\blab is full\b", re.I)
-OTHER_YEAR = re.compile(r"(?:fall|autumn)\s*'?\s*(20(?:2[0-68]|1\d)|(?:2[0-68]|1\d)\b)|"
-                        r"\b(20(?:1\d|2[0-5]))\s*[-–/]\s*(?:20)?\d\d\b|"
-                        r"\b(2028)\s*[-–/]\s*(?:20)?29\b", re.I)
+@functools.lru_cache(maxsize=None)
+def year_patterns(year):
+    """Every year-dependent pattern, built for the cycle being read.
+
+    Until December 2026 these were written out for Fall 2027 ("2026-2027",
+    "2027", "20(?:1\\d|2[0-6])"), which would have read Fall 2028 pages as
+    out of date. Y is the cycle (Fall Y); P = Y-1.
+    """
+    Y, P = year, year - 1
+    y2 = f"{Y % 100:02d}"
+
+    def alt(years, two_digit=False):
+        return "(?:" + "|".join(f"{y % 100:02d}" if two_digit else str(y) for y in years) + ")"
+
+    before = range(2010, Y)                # every earlier entry year
+    before2 = range(2010, Y - 1)           # earlier, excluding the year before
+    other_fall = list(before) + [Y + 1]    # a fall that is not this one
+    rng = rf"\b{P}\s*[-–/]\s*(?:20)?{y2}"
+    starts = r"\b(?:in|for|during|beginning|starting|start|begin)\s+(?:the\s+)?"
+    return types.SimpleNamespace(
+        RANGE_THIS=re.compile(rng + r"\s+(?:(?:graduate|doctoral|phd)\s+)?"
+                              r"(?:application|admissions?|cycle|round)", re.I),
+        BARE_THIS=re.compile(starts + rf"(?:fall\s+|autumn\s+)?{Y}\b", re.I),
+        BARE_OTHER=re.compile(starts + r"(?:fall\s+|autumn\s+|spring\s+|summer\s+)?"
+                              rf"({alt(before)})\b", re.I),
+        RANGE_LAST=re.compile(rng + r"\s+(?:academic\s+year|school\s+year|year|class)", re.I),
+        AMBIG_YEAR=re.compile(rng + r"\b", re.I),
+        OTHER_EXTRA=re.compile(rf"(?:fall|autumn)\s*(?:of\s+|,\s*){alt(before)}\b|"
+                               rf"\b{alt(before2)}\s+(?:application|admissions?)\b", re.I),
+        OTHER_YEAR=re.compile(rf"(?:fall|autumn)\s*'?\s*({alt(other_fall)}|"
+                              rf"{alt(other_fall, True)}\b)|"
+                              rf"\b({alt(before2)})\s*[-–/]\s*(?:20)?\d\d\b|"
+                              rf"\b({Y + 1})\s*[-–/]\s*(?:20)?{(Y + 2) % 100:02d}\b", re.I),
+    )
 SOCIAL = re.compile(r"twitter\.com|x\.com|linkedin|facebook|instagram|youtube|"
                     r"scholar\.google|researchgate|orcid|bsky|mailto:|\.pdf(?:$|\?)", re.I)
 # When the STUDENT is the one considering or seeking -- "for students
@@ -574,6 +600,11 @@ def _which_cycle(clause, near, ctx, cyc, year):
     the clause is read for a year of its own, and only a clause that names no
     year at all takes one from its surroundings.
     """
+    yp = year_patterns(year)
+    RANGE_THIS, RANGE_LAST, AMBIG_YEAR = yp.RANGE_THIS, yp.RANGE_LAST, yp.AMBIG_YEAR
+    BARE_THIS, BARE_OTHER = yp.BARE_THIS, yp.BARE_OTHER
+    OTHER_YEAR, OTHER_EXTRA = yp.OTHER_YEAR, yp.OTHER_EXTRA
+
     def other(m):
         return "other:" + re.sub(r"\s+", " ", m.group(0)).strip()
 
@@ -750,14 +781,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--program", action="append", help="limit to these program ids")
     ap.add_argument("--limit", type=int, help="first N target programs only")
-    ap.add_argument("--year", type=int, default=2027)
+    ap.add_argument("--year", type=int,
+                    help="the cycle (Fall YEAR); defaults to programs.json's cycle")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--all", action="store_true",
                     help="every program with a roster, not just the no-list ones")
     args = ap.parse_args()
 
-    programs = json.load(io.open(os.path.join(SITE, "data", "programs.json"),
-                                 encoding="utf-8"))["programs"]
+    pdata = json.load(io.open(os.path.join(SITE, "data", "programs.json"), encoding="utf-8"))
+    programs = pdata["programs"]
+    if args.year is None:
+        args.year = int(re.search(r"\d{4}", pdata.get("cycle", "")).group(0))
+    print(f"reading for the Fall {args.year} cycle")
     profs = json.load(io.open(os.path.join(SITE, "data", "professors.json"),
                               encoding="utf-8"))["professors"]
     dead = set()
@@ -793,6 +828,11 @@ def main():
     # The whole-field run gets its own file, so it never overwrites the
     # no-list run that apply_deep.py has already put on the site.
     out = os.path.join(OUT_DIR, f"deep-{'all-' if args.all else ''}{stamp}.json")
+    # A run limited with --program or --limit is a trial. Under the normal
+    # name it would replace the day's full run, or become the "latest" one
+    # that field_metrics.py, audit_deep.py and apply_deep.py read.
+    if args.program or args.limit:
+        out = os.path.join(OUT_DIR, f"trial-{'all-' if args.all else ''}{stamp}.json")
 
     def build_report():
         rep = []

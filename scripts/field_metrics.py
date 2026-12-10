@@ -51,19 +51,26 @@ VERBS = [
     ("has an opening", r"\bopenings?\b|\bspace\b|\bslots?\b"),
     ("mentoring", r"\bmentor(?:ing|s)?\b|\bsupervis\w*"),
 ]
-# Year formats, for statements naming this cycle.
-FORMATS = [
-    ("Fall 2027", r"\bfall\s+2027\b"),
-    ("fall of 2027", r"\bfall\s+of\s+2027\b"),
-    ("Fall, 2027", r"\bfall,\s*2027\b"),
-    ("2027-2028", r"\b2027\s*[-–/]\s*2028\b"),
-    ("2027-28", r"\b2027\s*[-–/]\s*28\b"),
-    ("Autumn 2027", r"\bautumn\s+2027\b"),
-    ("2026-2027 application cycle", r"\b2026\s*[-–/]\s*(?:20)?27\s+(?:application|admissions?|cycle|round)"),
-    ("2027 admission / entry", r"\b2027\s+(?:admissions?|entry|matriculation|cohort)\b|"
-                               r"(?:entering|incoming)\s+class\s+(?:of\s+)?2027"),
-    ("in 2027", r"\b(?:in|for|beginning|starting)\s+2027\b"),
-]
+# Year formats, for statements naming this cycle. Built from the cycle, so
+# next season's labels line up with this one's: "Fall Y" is "Fall 2027" for
+# the Fall 2027 cycle and "Fall 2028" for the next.
+def formats(year):
+    Y, P, y2 = year, year - 1, f"{year % 100:02d}"
+    n2 = f"{(year + 1) % 100:02d}"
+    return [
+        ("Fall Y", rf"\bfall\s+{Y}\b"),
+        ("fall of Y", rf"\bfall\s+of\s+{Y}\b"),
+        ("Fall, Y", rf"\bfall,\s*{Y}\b"),
+        ("Y-(Y+1) in full", rf"\b{Y}\s*[-–/]\s*{Y + 1}\b"),
+        ("Y-(Y+1) short", rf"\b{Y}\s*[-–/]\s*{n2}\b"),
+        ("Autumn Y", rf"\bautumn\s+{Y}\b"),
+        ("(Y-1)-Y application cycle",
+         rf"\b{P}\s*[-–/]\s*(?:20)?{y2}\s+(?:(?:graduate|doctoral|phd)\s+)?"
+         r"(?:application|admissions?|cycle|round)"),
+        ("Y admission / entry", rf"\b{Y}\s+(?:admissions?|entry|matriculation|cohort)\b|"
+                                rf"(?:entering|incoming)\s+class\s+(?:of\s+)?{Y}"),
+        ("in Y", rf"\b(?:in|for|beginning|starting)\s+{Y}\b"),
+    ]
 
 
 # How a "no" is put, most specific first. Counted over every no-statement.
@@ -208,7 +215,8 @@ def compute(deep, programs, star_map, year):
     # --- where and how ------------------------------------------------------
     where = collections.Counter()
     verbs = collections.Counter()
-    formats = collections.Counter()
+    fmts = collections.Counter()
+    year_formats = formats(year)
     for _, x in people:
         s = dated(x)
         if not s:
@@ -216,7 +224,7 @@ def compute(deep, programs, star_map, year):
         where["own profile" if s["url"] == x.get("profile") else "lab or personal site"] += 1
         q = s["quote"]
         verbs[next((name for name, rx in VERBS if re.search(rx, q, re.I)), "other")] += 1
-        formats[next((name for name, rx in FORMATS if re.search(rx, q, re.I)),
+        fmts[next((name for name, rx in year_formats if re.search(rx, q, re.I)),
                      "cycle named nearby, not in the sentence")] += 1
 
     # --- how hard it is to find out -----------------------------------------
@@ -275,7 +283,7 @@ def compute(deep, programs, star_map, year):
         "staleness": staleness,
         "where_statements_live": dict(where),
         "verbs_faculty_use": dict(verbs.most_common()),
-        "year_formats_faculty_use": dict(formats.most_common()),
+        "year_formats_faculty_use": dict(fmts.most_common()),
     }
 
 

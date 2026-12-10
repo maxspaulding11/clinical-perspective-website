@@ -10,6 +10,7 @@ minutes, this takes under a second.
     python scripts/test_deep_statements.py
 """
 import os
+import re
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -248,7 +249,27 @@ def main():
         ok = says == want
         bad += not ok
         print(f"  {'ok  ' if ok else 'FAIL'}  shared page: {who:<22} want {want} got {says}")
-    print(f"\n{len(CASES) + 3 - bad} of {len(CASES) + 3} correct")
+    # Next season: every case, with every year moved on by one, read for the
+    # next cycle, must give the same answers. This is what catches a year
+    # written into a pattern instead of built by year_patterns().
+    def shift(s):
+        s = re.sub(r"\b(?:19|20)\d\d\b", lambda m: str(int(m.group()) + 1), s)
+        s = re.sub(r"(?<=\d[-–/])\d\d\b", lambda m: f"{(int(m.group()) + 1) % 100:02d}", s)
+        return re.sub(r"\b202 (\d)\b", lambda m: f"202 {int(m.group(1)) + 1}", s)
+
+    def key(found, y):
+        return [(x["says"], x["year"].split(":")[0].replace(str(y), "Y")) for x in found]
+
+    moved = 0
+    for case in CASES:
+        name = case[3] if len(case) > 3 else None
+        if key(d.statements(case[0], 2027, name), 2027) != \
+                key(d.statements(shift(case[0]), 2028, name), 2028):
+            moved += 1
+            print(f"  FAIL  reads differently as Fall 2028: {shift(case[0])[:70]}")
+    bad += moved
+    total = len(CASES) * 2 + 3
+    print(f"\n{total - bad} of {total} correct (each case read for Fall 2027 and for Fall 2028)")
     return 1 if bad else 0
 
 
