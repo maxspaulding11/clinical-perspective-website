@@ -32,6 +32,7 @@ import collections
 import concurrent.futures as cf
 import datetime
 import functools
+import http.cookiejar
 import html as html_mod
 import io
 import json
@@ -309,6 +310,34 @@ _host_last = {}
 _robots = {}
 _robots_lock = threading.Lock()
 
+# Certificates are checked by Windows, as a browser checks them. Wyoming's
+# server sends an incomplete certificate chain; browsers fetch the missing
+# piece, Python's own check refuses the connection (9 profiles, Dec 2026).
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
+# Cookies are kept, as every browser keeps them. Fordham sets one and
+# redirects; without it the request bounced to a login page and 15 public
+# profiles read as unreadable.
+_opener = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+# Why a page was not read, in two kinds. BLOCKED: the university keeps
+# automated readers out on purpose -- never worked around; those faculty go
+# on a list to be checked by hand. Anything else is a failure on our side or
+# a dead link, and is worth fixing.
+BLOCKED = {"http-403", "bot-challenge", "block-page", "sign-in-required", "http-429",
+           "robots-disallowed"}
+DEAD = {"http-404", "http-410"}
+SIGN_IN = re.compile(r"login\.microsoftonline\.com|/cas/login|/idp/profile/SAML|"
+                     r"shibboleth|/adfs/ls|okta\.com/login|gateway_login", re.I)
+RETRY = {"URLError", "TimeoutError", "ConnectionResetError", "RemoteDisconnected",
+         "IncompleteRead", "http-500", "http-502", "http-503", "http-504", "http-520",
+         "http-521", "http-522", "http-523", "http-524"}
+
 
 # The whole request, not each piece of it. A socket timeout only fires when
 # NOTHING arrives for that long, so a server dripping a byte every few seconds
@@ -320,10 +349,11 @@ _robots_root_lock = collections.defaultdict(threading.Lock)
 
 
 def _fetch(url, limit, budget=REQUEST_BUDGET):
-    """(bytes, content_type) within `budget` seconds total, or an exception."""
+    """(bytes, content_type, final_url, status, headers) within `budget`
+    seconds total, or an exception."""
     deadline = time.time() + budget
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with _opener.open(req, timeout=15) as r:
         ctype = r.headers.get("Content-Type", "")
         chunks, total = [], 0
         while total < limit:
@@ -336,7 +366,17 @@ def _fetch(url, limit, budget=REQUEST_BUDGET):
                 break
             chunks.append(b)
             total += len(b)
-    return b"".join(chunks), ctype
+        return b"".join(chunks), ctype, r.geturl(), r.status, r.headers
+
+
+def pdf_text(raw):
+    """The text of a PDF. Wright State's clinical faculty list is one."""
+    try:
+        import pypdf
+        doc = pypdf.PdfReader(io.BytesIO(raw))
+        return " \n".join((pg.extract_text() or "") for pg in doc.pages[:40])
+    except Exception:
+        return ""
 
 
 def allowed(url):
@@ -358,7 +398,7 @@ def allowed(url):
             if rp is None:
                 rp = urllib.robotparser.RobotFileParser(root + "/robots.txt")
                 try:
-                    raw, _ = _fetch(root + "/robots.txt", 500_000, budget=15)
+                    raw = _fetch(root + "/robots.txt", 500_000, budget=15)[0]
                     rp.parse(raw.decode("utf-8", "replace").splitlines())
                 except Exception:
                     rp.parse([])      # unreadable robots.txt: allow, as browsers do
@@ -368,20 +408,45 @@ def allowed(url):
 
 
 def get(url):
-    """(html, status). One request at a time per university, paced, bounded."""
+    """(html, status). One request at a time per university, paced, bounded.
+
+    A failure that may be passing -- a dropped connection, a 5xx -- is tried
+    once more after a pause (Wisconsin Psychiatry failed during the run and
+    loaded fine an hour later). A refusal is never retried.
+    """
     host = urllib.parse.urlsplit(url).netloc
     if not allowed(url):
         return None, "robots-disallowed"
+    for attempt in (1, 2):
+        html, status = _get_once(url, host)
+        if status not in RETRY or attempt == 2:
+            return html, status
+        time.sleep(5)
+
+
+def _get_once(url, host):
     with _host_lock[host]:
         wait = PAUSE - (time.time() - _host_last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         try:
-            raw, ctype = _fetch(url, 2_000_000)
+            raw, ctype, final, code, headers = _fetch(url, 2_000_000)
+            # Amazon's firewall answers a bot check with 202 and an empty
+            # page (all of PHSU's catalog).
+            if headers.get("x-amzn-waf-action") or (code == 202 and not raw):
+                return None, "bot-challenge"
+            if SIGN_IN.search(final) or (len(raw) < 3000 and SIGN_IN.search(
+                    raw.decode("utf-8", "replace"))):
+                return None, "sign-in-required"
+            if "pdf" in ctype.lower():
+                text = pdf_text(raw)
+                return (html_mod.escape(text), "ok") if text.strip() else (None, "not-html")
             if "html" not in ctype and "text" not in ctype:
                 return None, "not-html"
             return raw.decode("utf-8", "replace"), "ok"
         except urllib.error.HTTPError as e:
+            if SIGN_IN.search(e.headers.get("Location", "") or ""):
+                return None, "sign-in-required"
             return None, f"http-{e.code}"
         except Exception as e:
             return None, type(e).__name__
@@ -707,12 +772,14 @@ def read_person(f, dead, year, others=(), colleagues=()):
     html, st = get(url)
     rec["pages"].append({"url": url, "status": st})
     if not html:
-        rec["verdict"] = "unreadable" if st != "robots-disallowed" else "robots-disallowed"
+        rec["verdict"] = ("robots-disallowed" if st == "robots-disallowed" else
+                          "blocked" if st in BLOCKED else
+                          "dead-profile" if st in DEAD else "unreadable")
         return rec
     text = sweep.visible_text(html)
     if sweep.BLOCK_PAGE.search(text[:600]) and len(text) < 2000:
         rec["pages"][-1]["status"] = "block-page"
-        rec["verdict"] = "unreadable"
+        rec["verdict"] = "blocked"
         return rec
     # A page naming five or more colleagues is a listing even when its URL is
     # this person's alone (Rowan's faculty page gave Fawole ten people's

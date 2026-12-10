@@ -131,7 +131,12 @@ def compute(deep, programs, star_map, year):
     coverage = {
         "faculty_in_field": len(people),
         "pages_read": read,
+        # Two different things: a page that failed on our side, and a
+        # university that keeps automated readers out on purpose (403s,
+        # bot challenges, sign-in walls, robots.txt). The second kind is
+        # never worked around; those faculty go on the manual-check list.
         "unreadable": verdicts.get("unreadable", 0),
+        "blocked_by_the_university": verdicts.get("blocked", 0),
         "blocked_by_robots_txt": verdicts.get("robots-disallowed", 0),
         "dead_profile_link": verdicts.get("dead-profile", 0),
         "state_status_for_this_cycle": len(said),

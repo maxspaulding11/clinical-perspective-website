@@ -156,7 +156,8 @@ def main():
             # others, so it is counted here rather than guessed into either.
             "names_2026_2027_ambiguously": v.get("ambiguous-year", 0),
             "said_nothing_either_way": silent,
-            "page_could_not_be_read": v.get("unreadable", 0) + v.get("robots-disallowed", 0),
+            "page_could_not_be_read": v.get("unreadable", 0),
+            "university_blocks_automated_reading": v.get("blocked", 0) + v.get("robots-disallowed", 0),
             "profile_link_dead": v.get("dead-profile", 0),
             "verdicts": dict(v),
         }

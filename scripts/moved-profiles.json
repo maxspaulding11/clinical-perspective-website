@@ -1,0 +1,557 @@
+{
+ "_readme": "Written by find_moved_profiles.py. Proposals only: each new page was linked from the university's own pages and names the person in full. Read, then run with --apply.",
+ "ran": "2026-12-09",
+ "found": [
+  {
+   "id": "laurie-chassin-arizona-state-university",
+   "name": "Laurie Chassin",
+   "school": "Arizona State University",
+   "old": "https://psychology.clas.asu.edu/research/labs/pathways-risk-and-resilience-lab-chassin",
+   "new": "https://psychology.asu.edu/degree/phd-training-area/clinical-psychology",
+   "found_on": "https://psychology.asu.edu/degree/phd-training-area/clinical-psychology",
+   "kind": "program listing"
+  },
+  {
+   "id": "william-r-corbin-arizona-state-university",
+   "name": "William R. Corbin",
+   "school": "Arizona State University",
+   "old": "https://psychology.clas.asu.edu/research/labs/behavioral-alcohol-research-clinical-advancement-corbin",
+   "new": "https://psychology.asu.edu/degree/phd-training-area/clinical-psychology",
+   "found_on": "https://psychology.asu.edu/degree/phd-training-area/clinical-psychology",
+   "kind": "program listing"
+  },
+  {
+   "id": "dennis-itoga-chaminade-university-of-honolulu",
+   "name": "Dennis Itoga",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/dennis-itoga/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/dennis-itoga/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "jeffrey-stern-chaminade-university-of-honolulu",
+   "name": "Jeffrey Stern",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/jeffrey-stern/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/jeffrey-stern/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "jolene-young-chaminade-university-of-honolulu",
+   "name": "Jolene Young",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/jolene-young-psy-d",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/jolene-young/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "joy-tanji-chaminade-university-of-honolulu",
+   "name": "Joy Tanji",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/joy-tanji/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/joy-tanji/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "lawrie-ignacio-chaminade-university-of-honolulu",
+   "name": "Lawrie Ignacio",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/lawrie-ignacioa-psy-d",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/lawrie-ignacioa/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "marita-padilla-chaminade-university-of-honolulu",
+   "name": "Marita Padilla, A.B.P.P.",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/marita-padilla/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/marita-padilla/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "sean-scanlan-chaminade-university-of-honolulu",
+   "name": "Sean Scanlan",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/sean-scanlan/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/sean-scanlan/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "vilmarie-baez-chaminade-university-of-honolulu",
+   "name": "Vilmarie Baez",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/vilmarie-baez/",
+   "new": "https://chaminade.edu/education-human-development/faculty-staff/vilmarie-baez/",
+   "found_on": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/",
+   "kind": "own page"
+  },
+  {
+   "id": "devin-hussong-chestnut-hill-college",
+   "name": "Devin Hussong",
+   "school": "Chestnut Hill College",
+   "old": "https://www.chc.edu/about/faculty-staff/devin-hussong/",
+   "new": "https://www.chc.edu/academics/faculty/devin-hussong/",
+   "found_on": "https://www.chc.edu/academics/programs/doctor-of-psychology-in-clinical-psychology-psyd/",
+   "kind": "own page"
+  },
+  {
+   "id": "kevin-rand-indiana-university-indianapolis",
+   "name": "Kevin Rand",
+   "school": "Indiana University - Indianapolis",
+   "old": "https://respect.indianapolis.iu.edu/people/kevin-rand.html",
+   "new": "https://science.indianapolis.iu.edu/academics/degrees-and-programs/_degrees/clinical-psychology-phd-iupui-clpsyphd.html",
+   "found_on": "https://science.indianapolis.iu.edu/academics/degrees-and-programs/_degrees/clinical-psychology-phd-iupui-clpsyphd.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "julie-owens-ohio-university",
+   "name": "Julie Owens",
+   "school": "Ohio University",
+   "old": "https://www.ohio.edu/experts/expert/julie-owens",
+   "new": "https://www.ohio.edu/directory/julie-owens",
+   "found_on": "https://www.ohio.edu/cas/psychology/research/clinical-faculty",
+   "kind": "own page"
+  },
+  {
+   "id": "bethany-raiff-rowan-university",
+   "name": "Bethany Raiff",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/raiff.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "christina-simmons-rowan-university",
+   "name": "Christina Simmons",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/simmons.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "dustin-fife-rowan-university",
+   "name": "Dustin Fife",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/fife.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "gerald-hough-rowan-university",
+   "name": "Gerald Hough",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/hough.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "katherine-gotham-rowan-university",
+   "name": "Katherine Gotham",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/gotham.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "michelle-ennis-soreth-rowan-university",
+   "name": "Michelle Ennis Soreth",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/soreth.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "roberta-dihoff-rowan-university",
+   "name": "Roberta Dihoff",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/dihoff.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "tenelle-porter-rowan-university",
+   "name": "Tenelle Porter",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/porter.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "tom-dinzeo-rowan-university",
+   "name": "Tom Dinzeo",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/dinzeo.html",
+   "new": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "found_on": "https://csm.rowan.edu/departments/psychology/academic-programs/graduate/phd-clinical-psych/people.html",
+   "kind": "program listing"
+  },
+  {
+   "id": "marcus-boccaccini-sam-houston-state-university",
+   "name": "Marcus Boccaccini",
+   "school": "Sam Houston State University",
+   "old": "https://shsu-prod.dotcms.cloud/academics/psychology-and-philosophy/psychology/faculty/marcusboccaccinilab",
+   "new": "https://intranet.shsu.edu/academics/psychology-and-philosophy/psychology/doctoral-program/faculty",
+   "found_on": "https://intranet.shsu.edu/academics/psychology-and-philosophy/psychology/doctoral-program/faculty",
+   "kind": "program listing"
+  },
+  {
+   "id": "miguel-villodas-san-diego-state-university-uc-san-diego",
+   "name": "Miguel Villodas",
+   "school": "San Diego State University - UC San Diego",
+   "old": "https://psychology.sdsu.edu/people/miguel-villodas/",
+   "new": "https://sciences.sdsu.edu/people/miguel-villodas",
+   "found_on": "https://psychology.sdsu.edu/people/",
+   "kind": "own page"
+  },
+  {
+   "id": "anthony-robinson-wayne-state-university",
+   "name": "Anthony Robinson",
+   "school": "Wayne State University",
+   "old": "https://iog.wayne.edu/profile/hx4616",
+   "new": "https://clasprofiles.wayne.edu/profile/hx4616",
+   "found_on": "https://clas.wayne.edu/psychology/grad/phd/clinical",
+   "kind": "own page"
+  }
+ ],
+ "not_found": [
+  {
+   "id": "chelsee-osback-alliant-international-university-fresno",
+   "name": "Chelsee Osback",
+   "school": "Alliant International University, Fresno",
+   "old": "https://www.alliant.edu/faculty/chelsee-osback"
+  },
+  {
+   "id": "kathryn-chun-chaminade-university-of-honolulu",
+   "name": "Kathryn Chun",
+   "school": "Chaminade University of Honolulu",
+   "old": "https://chaminade.edu/education-behavioral-sciences/ed-behavioral-faculty/kathryn-chun/"
+  },
+  {
+   "id": "lisa-klewicki-divine-mercy-university",
+   "name": "Lisa Klewicki",
+   "school": "Divine Mercy University",
+   "old": "https://divinemercy.edu/faculty/lisa-klewicki-ph-d/"
+  },
+  {
+   "id": "dean-lauterbach-eastern-michigan-university",
+   "name": "Dean Lauterbach",
+   "school": "Eastern Michigan University",
+   "old": "https://www.emich.edu/psychology/faculty/d-lauterbach.php"
+  },
+  {
+   "id": "stefanie-ulrich-fairleigh-dickinson-university",
+   "name": "Stefanie Ulrich",
+   "school": "Fairleigh Dickinson University",
+   "old": "https://www.fdu.edu/profiles/sulrich/"
+  },
+  {
+   "id": "keith-cruise-fordham-university",
+   "name": "Keith Cruise",
+   "school": "Fordham University",
+   "old": "https://www.fordham.edu/academics/departments/psychology/faculty-and-staff/keith-cruise/"
+  },
+  {
+   "id": "jeffrey-klibert-georgia-southern-university",
+   "name": "Jeffrey Klibert",
+   "school": "Georgia Southern University",
+   "old": "https://ww2.georgiasouthern.edu/cbss/psychology/faculty-staff/jeffrey-klibert/"
+  },
+  {
+   "id": "thresa-yancey-georgia-southern-university",
+   "name": "Thresa Yancey",
+   "school": "Georgia Southern University",
+   "old": "https://ww2.georgiasouthern.edu/cbss/psychology/faculty-staff/thresa-yancey/"
+  },
+  {
+   "id": "anthony-hitch-illinois-institute-of-technology",
+   "name": "Anthony Hitch",
+   "school": "Illinois Institute of Technology",
+   "old": "https://www.iit.edu/directory/people/anthony-hitch"
+  },
+  {
+   "id": "steff-du-bois-illinois-institute-of-technology",
+   "name": "Steff Du Bois",
+   "school": "Illinois Institute of Technology",
+   "old": "https://www.iit.edu/directory/people/steff-du-bois"
+  },
+  {
+   "id": "ryan-byrd-jackson-state-university",
+   "name": "Ryan Byrd",
+   "school": "Jackson State University",
+   "old": "https://www.jsums.edu/psychology/ryan-liu-pham/"
+  },
+  {
+   "id": "leeann-cardaciotto-la-salle-university",
+   "name": "LeeAnn Cardaciotto",
+   "school": "La Salle University",
+   "old": "https://www.lasalle.edu/people/leeann-cardaciotto-ph-d/"
+  },
+  {
+   "id": "alexandra-burt-michigan-state-university",
+   "name": "Alexandra Burt",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/burt-alexandra.html"
+  },
+  {
+   "id": "alytia-levendosky-michigan-state-university",
+   "name": "Alytia Levendosky",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/levendosky-alytia.html"
+  },
+  {
+   "id": "amy-drahota-michigan-state-university",
+   "name": "Amy Drahota",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/drahota-amy.html"
+  },
+  {
+   "id": "blair-burnette-michigan-state-university",
+   "name": "Blair Burnette",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/blair-burnette.html"
+  },
+  {
+   "id": "henry-cowan-michigan-state-university",
+   "name": "Henry Cowan",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/henry-cowan.html"
+  },
+  {
+   "id": "jason-moser-michigan-state-university",
+   "name": "Jason Moser",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/moser-jason.html"
+  },
+  {
+   "id": "katharine-thakkar-michigan-state-university",
+   "name": "Katharine Thakkar",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/thakkar-katharine.html"
+  },
+  {
+   "id": "kelly-klump-michigan-state-university",
+   "name": "Kelly Klump",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/klump-kelly.html"
+  },
+  {
+   "id": "sally-grapin-montclair-state-university",
+   "name": "Sally Grapin",
+   "school": "Montclair State University",
+   "old": "https://www.montclair.edu/profilepages/view_profile.php?username=grapins"
+  },
+  {
+   "id": "samantha-coyle-eastwick-montclair-state-university",
+   "name": "Samantha Coyle-Eastwick",
+   "school": "Montclair State University",
+   "old": "https://www.montclair.edu/profilepages/view_profile.php?username=coyles"
+  },
+  {
+   "id": "tarika-daftary-kapur-montclair-state-university",
+   "name": "Tarika Daftary-Kapur",
+   "school": "Montclair State University",
+   "old": "https://www.montclair.edu/profilepages/view_profile.php?username=daftarykaput"
+  },
+  {
+   "id": "diana-a-chirinos-northwestern-university",
+   "name": "Diana A Chirinos",
+   "school": "Northwestern University",
+   "old": "https://www.feinberg.northwestern.edu/faculty-profiles/az/profile.html?xid=43425"
+  },
+  {
+   "id": "janell-mensinger-nova-southeastern-university-psyd",
+   "name": "Janell Mensinger",
+   "school": "Nova Southeastern University",
+   "old": "https://psychology.nova.edu/people/mensinger.html"
+  },
+  {
+   "id": "jennifer-loftis-oregon-health-science-university",
+   "name": "Jennifer Loftis",
+   "school": "Oregon Health & Science University",
+   "old": "https://www.ohsu.edu/pniresearch"
+  },
+  {
+   "id": "dj-angelone-rowan-university",
+   "name": "D.J. Angelone",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/angeloned.html"
+  },
+  {
+   "id": "jim-haugh-rowan-university",
+   "name": "Jim Haugh",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/haugh.html"
+  },
+  {
+   "id": "meredith-c-jones-rowan-university",
+   "name": "Meredith C Jones",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/joppa.html"
+  },
+  {
+   "id": "shirley-s-wang-rowan-university",
+   "name": "Shirley S Wang",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/wang.html"
+  },
+  {
+   "id": "steven-m-brunwasser-rowan-university",
+   "name": "Steven M Brunwasser",
+   "school": "Rowan University",
+   "old": "https://csm.rowan.edu/departments/psychology/facultystaff/psychology_full_part/brunwasser.html"
+  },
+  {
+   "id": "michael-l-m-murphy-texas-tech-university",
+   "name": "Michael L. M. Murphy",
+   "school": "Texas Tech University",
+   "old": "https://www.depts.ttu.edu/psy/people/mmurphy/"
+  },
+  {
+   "id": "andrew-grotzinger-university-of-colorado-boulder",
+   "name": "Andrew Grotzinger",
+   "school": "University of Colorado Boulder",
+   "old": "https://www.colorado.edu/clinicalpsychology/andrew-grotzinger-phd"
+  },
+  {
+   "id": "chelsea-kilimnik-university-of-colorado-boulder",
+   "name": "Chelsea Kilimnik",
+   "school": "University of Colorado Boulder",
+   "old": "https://www.colorado.edu/clinicalpsychology/chelsea-kilimnik-phd"
+  },
+  {
+   "id": "annelise-madison-university-of-michigan",
+   "name": "Annelise Madison",
+   "school": "University of Michigan",
+   "old": "https://sites.lsa.umich.edu/pni/people/lab-director/"
+  },
+  {
+   "id": "patricia-deldin-university-of-michigan",
+   "name": "Patricia Deldin",
+   "school": "University of Michigan",
+   "old": "https://sites.lsa.umich.edu/pjdeldin-lab/"
+  },
+  {
+   "id": "craig-neumann-university-of-north-texas",
+   "name": "Craig Neumann",
+   "school": "University of North Texas",
+   "old": "https://pahs.unt.edu/psychology/people/craig-neumann.html"
+  },
+  {
+   "id": "alayna-park-university-of-oregon",
+   "name": "Alayna Park",
+   "school": "University of Oregon",
+   "old": "https://cas.uoregon.edu/directory/psychology/all/alaynap"
+  },
+  {
+   "id": "jamie-hanson-university-of-pittsburgh",
+   "name": "Jamie L. Hanson",
+   "school": "University of Pittsburgh",
+   "old": "https://www.lrdc.pitt.edu/people/researcher-detail.cshtml?id=1853"
+  },
+  {
+   "id": "justin-parent-university-of-rhode-island",
+   "name": "Justin Parent",
+   "school": "University of Rhode Island",
+   "old": "https://web.uri.edu/psychology/meet/justin-parent/"
+  },
+  {
+   "id": "freddie-pastrana-rivera-university-of-southern-mississippi",
+   "name": "Freddie Pastrana Rivera",
+   "school": "University of Southern Mississippi",
+   "old": "https://cafeprusm.wixsite.com/cafepr"
+  },
+  {
+   "id": "christopher-g-beevers-university-of-texas-at-austin",
+   "name": "Christopher G Beevers",
+   "school": "University of Texas at Austin",
+   "old": "https://liberalarts.utexas.edu/psychology/faculty/cgb269"
+  },
+  {
+   "id": "marsha-linehan-university-of-washington",
+   "name": "Marsha Linehan",
+   "school": "University of Washington",
+   "old": "https://psych.uw.edu/people/2724/marsha-linehan"
+  },
+  {
+   "id": "phoenix-j-cooper-widener-university",
+   "name": "Phoenix J. Cooper",
+   "school": "Widener University",
+   "old": "https://www.widener.edu/about/faculty-directory/phoenix-j-cooper"
+  },
+  {
+   "id": "julia-najm-william-james-college",
+   "name": "Julia Najm",
+   "school": "William James College",
+   "old": "https://www.williamjames.edu/about/profiles/faculty/julia-najm.html"
+  },
+  {
+   "id": "jeff-cigrang-wright-state-university",
+   "name": "Jeff Cigrang",
+   "school": "Wright State University",
+   "old": "https://people.wright.edu/jeffrey.cigrang"
+  },
+  {
+   "id": "kathleen-hart-xavier-university",
+   "name": "Kathleen Hart",
+   "school": "Xavier University",
+   "old": "https://www.xavier.edu/psychology-school/directory/kathleen-hart"
+  }
+ ],
+ "rejected": [
+  {
+   "id": "brooke-ingersoll-michigan-state-university",
+   "name": "Brooke Ingersoll",
+   "school": "Michigan State University",
+   "old": "https://psychology.msu.edu/directory/ingersoll-brook.html",
+   "new": "https://psychology.msu.edu/programs/clinical/prospective-students.html",
+   "found_on": "https://psychology.msu.edu/programs/clinical/prospective-students.html",
+   "kind": "program listing",
+   "why_rejected": "program page names her only as co-Director of Clinical Training"
+  },
+  {
+   "id": "elizabeth-chan-montclair-state-university",
+   "name": "Elizabeth Chan",
+   "school": "Montclair State University",
+   "old": "https://www.montclair.edu/profilepages/view_profile.php?username=chane",
+   "new": "https://www.montclair.edu/psychology/",
+   "found_on": "https://www.montclair.edu/psychology/",
+   "kind": "program listing",
+   "why_rejected": "department home page names her only in a news item"
+  },
+  {
+   "id": "amy-holley-oregon-health-science-university",
+   "name": "Amy Holley",
+   "school": "Oregon Health & Science University",
+   "old": "https://www.ohsu.edu/arpp",
+   "new": "https://www.ohsu.edu/school-of-medicine/clinical-psychology/admissions",
+   "found_on": "https://www.ohsu.edu/school-of-medicine/clinical-psychology/admissions",
+   "kind": "program listing",
+   "why_rejected": "admissions page names her only in a list of potential mentors"
+  },
+  {
+   "id": "anne-zhang-university-of-iowa",
+   "name": "Anne Zhang",
+   "school": "University of Iowa",
+   "old": "https://psychology.uiowa.edu/people/anne-zhang",
+   "new": "https://psychology.uiowa.edu/graduate/clinical-science",
+   "found_on": "https://psychology.uiowa.edu/graduate/clinical-science",
+   "kind": "program listing",
+   "why_rejected": "program page names her only as a contact"
+  }
+ ]
+}
