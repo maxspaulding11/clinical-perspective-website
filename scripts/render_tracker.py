@@ -205,6 +205,7 @@ GRE_LABEL = {
     "optional": "GRE: optional",
     "not required": "GRE: not required",
     "not considered": "GRE: not considered",
+    "not accepted": "GRE: not accepted",
     "not mentioned": "GRE: not stated",
 }
 
