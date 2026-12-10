@@ -3,6 +3,13 @@ https://theclinicalperspective.netlify.app/*  https://theclinicalperspective.org
 # The citation tool moved under /tools/
 /citations.html  /tools/citations.html  301!
 
+# The "professors by research topic" hub was retired in December 2026: the
+# professor search does the same job better. The topic pages themselves
+# (/professors/<topic>.html) stay, linked from the search page.
+/professors  /tools/professor-search.html  301!
+/professors/  /tools/professor-search.html  301!
+/professors/index.html  /tools/professor-search.html  301!
+
 # Build scripts live in the repo but must never be served.
 # Netlify publishes the repo root, so moving them isn't enough — block the path.
 # The 404 must be forced: without the "!", a rule loses to a file that actually
@@ -2643,7 +2650,6 @@ https://theclinicalperspective.netlify.app/*  https://theclinicalperspective.org
 /professors/eating-disorders  /professors/eating-disorders.html  301!
 /professors/forensic-psychology  /professors/forensic-psychology.html  301!
 /professors/health-disparities  /professors/health-disparities.html  301!
-/professors/index.html  /professors/  301!
 /professors/lgbtq-mental-health  /professors/lgbtq-mental-health.html  301!
 /professors/mindfulness-and-acceptance  /professors/mindfulness-and-acceptance.html  301!
 /professors/personality-disorders  /professors/personality-disorders.html  301!

@@ -75,8 +75,10 @@ def render():
     L.append(f"- [All programs]({BASE}/programs/): one page per program, with "
              f"deadlines, GRE requirements, APA outcome disclosures and the "
              f"faculty marked up as schema.org Person.")
-    L.append(f"- [Faculty by research topic]({BASE}/professors/): the same "
-             f"faculty grouped by what they study.")
+    L.append(f"- [Professor search]({BASE}/tools/professor-search.html): every "
+             f"faculty member's research interests, searchable, with a page per "
+             f"research topic at `{BASE}/professors/<topic>.html` grouping the "
+             f"same faculty by what they study.")
     L.append(f"- A page per faculty member at `{BASE}/faculty/<id>.html` — "
              f"{faculty_pages} of them, for every professor with at least two "
              f"recorded interests and a profile link that resolves. Each "

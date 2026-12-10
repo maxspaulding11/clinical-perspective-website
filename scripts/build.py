@@ -642,7 +642,6 @@ for s in newest_first:
     urls.append((f"{BASE_URL}/studies/{s['slug']}.html", '0.8'))
 for h in _h['hubs']:
     urls.append((f"{BASE_URL}/guides/{h['slug']}.html", '0.9'))
-urls.append((f'{BASE_URL}/professors/', '0.8'))
 # A faculty page answers the narrowest query this site gets -- a person's name
 # -- but it is one person's interests, so it sits below a program page.
 for _fid in _fac['written']:
