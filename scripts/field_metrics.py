@@ -297,6 +297,46 @@ def latest_all():
     return files[-1] if files else None
 
 
+def write_archive(deep, m):
+    """The season's counts, into the repo, as next season's baseline.
+
+    Counts only. The per-person findings quote university pages and stay
+    outside the repo in Tracker Snapshots/deep/.
+    """
+    verd = collections.Counter(p["verdict"] for prog in deep["programs"]
+                               for p in prog["people"])
+    a = m["agreement_with_published_lists"]
+    out = {
+        "_readme": (f"{deep['cycle']} whole-field deep sweep, kept so the next cycle's run can "
+                    "be compared with it. Counts only: the per-person findings, with the "
+                    "sentences quoted from university pages, stay outside the repo in "
+                    "'Tracker Snapshots/deep/'. Written by scripts/field_metrics.py --archive. "
+                    "See scripts/DEEP_SWEEP_TODO.md."),
+        "cycle": deep["cycle"], "ran": deep["ran"], "programs_read": len(deep["programs"]),
+        "faculty_read": deep["faculty_total"],
+        "carried_forward_from_an_earlier_run": deep.get("carried_forward"),
+        "verdicts": dict(verd.most_common()),
+        "coverage": m["coverage"],
+        "findability": {k: v for k, v in m["findability"].items() if k != "silent_programs"},
+        "silent_program_ids": [r["program"] for r in m["findability"]["silent_programs"]],
+        "no_page_of_their_own": m["no_page_of_their_own"],
+        "by_program_status": m["by_program_status"], "by_degree": m["by_degree"],
+        "agreement_with_published_lists": {k: v for k, v in a.items() if not isinstance(v, list)},
+        "staleness_by_cycles_out_of_date": m["staleness"]["stale_pages_by_cycles_out_of_date"],
+        "where_statements_live": m["where_statements_live"],
+        "verbs_faculty_use": m["verbs_faculty_use"],
+        "year_formats_faculty_use": m["year_formats_faculty_use"],
+        "ways_of_saying_no": m["ways_of_saying_no"],
+    }
+    path = os.path.join(SITE, "data", "archive",
+                        "deep-sweep-" + deep["cycle"].lower().replace(" ", "-") + ".json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(out, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+    return path
+
+
 def main():
     f = latest_all()
     if not f:
@@ -318,6 +358,8 @@ def main():
                               f"{os.path.basename(f)}. RECORD ONLY.", **m},
                   fh, indent=1, ensure_ascii=False)
     print(f"wrote {out}\n")
+    if "--archive" in sys.argv:
+        print(f"wrote {write_archive(deep, m)}\n")
     for section in ("coverage", "no_page_of_their_own", "by_program_status", "by_degree"):
         print(section.upper().replace("_", " "))
         for k, v in m[section].items():

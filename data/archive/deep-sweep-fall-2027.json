@@ -1,33 +1,45 @@
 {
- "_readme": "Fall 2027 whole-field deep sweep, kept so the Fall 2028 run can be compared with it. Counts only: the per-person findings, with the sentences quoted from university pages, stay outside the repo in 'Tracker Snapshots/deep/deep-all-2026-12-08.json'. Produced by scripts/deep_sweep.py --all (reader: 183 test readings passing) and scripts/field_metrics.py. See scripts/DEEP_SWEEP_TODO.md.",
+ "_readme": "Fall 2027 whole-field deep sweep, kept so the next cycle's run can be compared with it. Counts only: the per-person findings, with the sentences quoted from university pages, stay outside the repo in 'Tracker Snapshots/deep/'. Written by scripts/field_metrics.py --archive. See scripts/DEEP_SWEEP_TODO.md.",
  "cycle": "Fall 2027",
- "ran": "2026-12-08",
+ "ran": "2026-12-09",
  "programs_read": 258,
  "faculty_read": 2668,
+ "carried_forward_from_an_earlier_run": {
+  "from": "deep-all-2026-12-08.json",
+  "people": 70,
+  "by_verdict": {
+   "stale-only": 3,
+   "no-statement": 61,
+   "accepting": 5,
+   "not-accepting": 1
+  }
+ },
  "verdicts": {
-  "no-statement": 1828,
-  "unreadable": 300,
-  "accepting": 184,
-  "not-accepting": 104,
-  "stale-only": 64,
-  "not-accepting-undated": 55,
-  "dead-profile": 52,
-  "accepting-undated": 42,
+  "no-statement": 1890,
+  "blocked": 220,
+  "accepting": 195,
+  "not-accepting": 105,
+  "stale-only": 67,
+  "not-accepting-undated": 60,
+  "dead-profile": 53,
+  "accepting-undated": 39,
   "robots-disallowed": 34,
-  "ambiguous-year": 4,
+  "ambiguous-year": 3,
+  "unreadable": 1,
   "conflicting": 1
  },
  "coverage": {
   "faculty_in_field": 2668,
-  "pages_read": 2346,
-  "unreadable": 300,
+  "pages_read": 2360,
+  "unreadable": 1,
+  "blocked_by_the_university": 220,
   "blocked_by_robots_txt": 34,
-  "dead_profile_link": 52,
-  "state_status_for_this_cycle": 289,
-  "state_status_without_a_year": 97,
-  "only_describe_an_earlier_cycle": 64,
-  "say_nothing_either_way": 1828,
-  "pct_of_readable_pages_naming_this_cycle": 12.3
+  "dead_profile_link": 53,
+  "state_status_for_this_cycle": 301,
+  "state_status_without_a_year": 99,
+  "only_describe_an_earlier_cycle": 67,
+  "say_nothing_either_way": 1890,
+  "pct_of_readable_pages_naming_this_cycle": 12.8
  },
  "findability": {
   "programs_by_easiest_source": {
@@ -162,18 +174,18 @@
   "the-chicago-school-psyd"
  ],
  "no_page_of_their_own": {
-  "faculty_whose_profile_is_a_shared_listing": 219,
-  "distinct_shared_pages": 156,
-  "of_whom_their_entry_states_a_status": 28
+  "faculty_whose_profile_is_a_shared_listing": 265,
+  "distinct_shared_pages": 184,
+  "of_whom_their_entry_states_a_status": 46
  },
  "by_program_status": {
   "posted": {
    "faculty": 1285,
-   "state_this_cycle": 153
+   "state_this_cycle": 166
   },
   "pending": {
    "faculty": 697,
-   "state_this_cycle": 132
+   "state_this_cycle": 131
   },
   "cohort": {
    "faculty": 651,
@@ -187,7 +199,7 @@
  "by_degree": {
   "PhD": {
    "faculty": 2004,
-   "state_this_cycle": 287
+   "state_this_cycle": 299
   },
   "PsyD": {
    "faculty": 664,
@@ -195,16 +207,16 @@
   }
  },
  "agreement_with_published_lists": {
-  "listed_faculty_whose_page_names_this_cycle": 118,
-  "agree_with_the_list": 117,
+  "listed_faculty_whose_page_names_this_cycle": 131,
+  "agree_with_the_list": 130,
   "disagree_with_the_list": 1,
-  "listed_but_page_silent": 586,
+  "listed_but_page_silent": 573,
   "listed_but_page_still_on_an_earlier_cycle": 24,
   "state_status_on_own_page_but_on_no_program_list": 35
  },
  "staleness_by_cycles_out_of_date": {
-  "1": 28,
-  "2": 14,
+  "1": 30,
+  "2": 15,
   "3": 5,
   "4": 12,
   "5": 2,
@@ -213,34 +225,34 @@
   "9": 1
  },
  "where_statements_live": {
-  "own profile": 247,
+  "own profile": 259,
   "lab or personal site": 42
  },
  "verbs_faculty_use": {
-  "accepting": 134,
-  "reviewing applications": 83,
-  "recruiting": 38,
+  "accepting": 140,
+  "reviewing applications": 85,
+  "recruiting": 41,
   "considering applications": 19,
   "taking a student": 10,
-  "admitting": 5
+  "admitting": 6
  },
  "year_formats_faculty_use": {
-  "Fall Y": 158,
+  "Fall Y": 163,
   "Y-(Y+1) in full": 94,
-  "cycle named nearby, not in the sentence": 10,
-  "fall of Y": 8,
+  "cycle named nearby, not in the sentence": 11,
+  "fall of Y": 9,
+  "(Y-1)-Y application cycle": 7,
   "Y-(Y+1) short": 7,
-  "(Y-1)-Y application cycle": 6,
+  "in Y": 5,
   "Y admission / entry": 3,
-  "Fall, Y": 2,
-  "in Y": 1
+  "Fall, Y": 2
  },
  "ways_of_saying_no": {
-  "not accepting / not taking": 103,
+  "not accepting / not taking": 104,
   "will not be reviewing applications": 43,
-  "other": 32,
-  "does not plan to": 13,
-  "a status field (Accepting: No / Not taking new students)": 7,
+  "other": 33,
+  "does not plan to": 14,
+  "a status field (Accepting: No / Not taking new students)": 10,
   "does not admit / mentor students at all": 6,
   "no longer": 5,
   "recruiting for another program only": 2,
