@@ -1035,7 +1035,7 @@
    "pcsas": true,
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -1045,7 +1045,7 @@
     "GRE Subject Test recommended but not required"
    ],
    "appInfoSourceUrl": "https://www.bu.edu/psych/academics/phd/clinical/applying",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "newlyPostedOn": "2026-10-05",
    "verified": "2026-11-03"
   },
@@ -1739,7 +1739,7 @@
    "note": "Deadline: December 1 (year not specified on page). Page (opened directly) indicates admission is by committee consensus rather than individual faculty mentor matching, so there is no faculty-specific accepting/not-accepting list published for Fall 2027.",
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -1751,7 +1751,7 @@
     "Competitive applicants generally have GPA above 3.5"
    ],
    "appInfoSourceUrl": "https://www.duq.edu/academics/colleges-and-schools/liberal-arts/departments-and-centers/psychology/psychology-phd.php",
-   "appInfoChecked": "2026-08-19",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03",
    "facultyStatements": {
     "read": "2026-12-08",
@@ -2305,7 +2305,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "November 15, 2026",
    "deadlineCycle": "Fall 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": null,
    "applicationFee": null,
    "otherRequirements": [
@@ -2319,7 +2319,7 @@
     "Applications must be verified in PsychologyCAS by December 1, 2026 — submitting by the November 15 deadline is not sufficient on its own; the program asks for at least 10 business days for verification to complete"
    ],
    "appInfoSourceUrl": "https://www.georgefox.edu/psyd/admission/index.html",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -2443,7 +2443,7 @@
    "note": "Deadline: Not stated on this page. Verified directly on the department's own PhD program page. Note this is a Ph.D. program page distinct from GW's PsyD program.",
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$80",
    "otherRequirements": [
@@ -2454,7 +2454,7 @@
     "English proficiency scores required for international applicants"
    ],
    "appInfoSourceUrl": "https://columbian.gwu.edu/doctoral-degrees",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -2727,7 +2727,7 @@
    "note": "Checked iit.edu/academics/programs/phd-clinical-psychology, iit.edu/academics/programs/psychology-specialization-clinical-psychology-phd, and catalog.iit.edu/graduate/colleges/science-letters/psychology/phd-clinical-psychology/. All describe the program generally and feature individual faculty profiles (e.g., Arryn Guy, Steff Du Bois, Ashley Petersen, Patrick Corrigan, Alissa Haedt-Matt) but none state accepting/not-accepting status for Fall 2027, and no application deadline is given on these pages.",
    "applicationDeadline": "January 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": null,
    "applicationFee": null,
    "otherRequirements": [
@@ -2739,7 +2739,7 @@
     "GRE requirement removed as admissions criterion"
    ],
    "appInfoSourceUrl": "https://www.iit.edu/sites/default/files/2026-03/program-handbook-2025-26.pdf",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -3083,7 +3083,7 @@
    "note": "The program's own page states this, quoted above.",
    "applicationDeadline": "December 7, 2026",
    "deadlineCycle": "Applying in 2026 for admission in 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -3095,7 +3095,7 @@
     "Letters from online recommendation services not accepted"
    ],
    "appInfoSourceUrl": "https://www.lasalle.edu/clinical-psychology-psy-d/admissions-requirements/",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -3115,7 +3115,7 @@
    "note": "Deadline: December 1, 2026 (documents due). Checked behavioralhealth.llu.edu/academics/psychology/clinical-psychology-phd and the faculty research-interests directory. The program tells applicants to match themselves to faculty via the general research-interests page rather than publishing an accepting/not-accepting roster; no such list exists on the site. Applications for Fall 2027 opened August 1, 2026; documents due December 1, 2026.",
    "applicationDeadline": "December 1, 2026",
    "deadlineCycle": "Fall 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50",
    "otherRequirements": [
@@ -3126,7 +3126,7 @@
     "TOEFL required for international applicants"
    ],
    "appInfoSourceUrl": "https://behavioralhealth.llu.edu/academics/psychology/admissions-and-application",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -3146,7 +3146,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "December 1, 2026",
    "deadlineCycle": "Fall 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50",
    "otherRequirements": [
@@ -3157,7 +3157,7 @@
     "TOEFL required for international applicants"
    ],
    "appInfoSourceUrl": "https://behavioralhealth.llu.edu/academics/psychology/admissions-and-application",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -3209,7 +3209,7 @@
    "note": "Checked lsu.edu/hss/psychology 'Nature of the Program', the clinical specialization page, and the faculty index page (which lists clinical faculty: Buckner, Calamia, Capron, Cohen, Frick, Hill, Mikolajewski, Soto, Tucker). The department follows a mentor model and directs applicants to review individual faculty pages, but no consolidated accepting/not-accepting list for Fall 2027 was found on any of these pages.",
    "applicationDeadline": "December 1 (11:59 PM EST)",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50 (domestic/permanent resident); $70 (international)",
    "otherRequirements": [
@@ -3221,7 +3221,7 @@
     "Fee waivers available for eligible applicants"
    ],
    "appInfoSourceUrl": "https://www.lsu.edu/hss/psychology/grad/prospective-student/NatureoftheProgram.php",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03",
    "facultyStatements": {
     "read": "2026-12-08",
@@ -3458,7 +3458,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "December 1, 2026",
    "deadlineCycle": "Fall 2027 cohort",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -3471,7 +3471,7 @@
     "Applications via PsychologyCAS"
    ],
    "appInfoSourceUrl": "https://www.marywood.edu/admissions/graduate-doctoral/program-deadlines",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -3531,7 +3531,7 @@
    "note": "The program says outright that funding and admitting decisions are not settled and that these seven will \"likely\" be reviewing applications, so they are recorded as undecided rather than accepting.",
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -3540,7 +3540,7 @@
     "Applications reviewed starting Dec 1 until spaces filled"
    ],
    "appInfoSourceUrl": "https://miamioh.edu/cas/graduate-programs/psychology/applying-to-graduate-school.html",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "confirmed": {
     "answer": "yes",
     "on": "2026-09-18",
@@ -4099,7 +4099,7 @@
    "pcsas": true,
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50 (domestic); $75 (international)",
    "otherRequirements": [
@@ -4110,7 +4110,7 @@
     "Interview Weekend held in February for invited applicants"
    ],
    "appInfoSourceUrl": "https://cas.okstate.edu/psychology/graduate_studies/clinical_program.html",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "newlyPostedOn": "2026-09-17",
    "verified": "2026-11-03"
   },
@@ -5001,7 +5001,7 @@
    "note": "Correction on 2026-09-14: Daryl G Kroner was previously listed here as accepting, but the program's page now names him among the faculty NOT seeking students for Fall 2027. Moved accordingly. The page keeps a separate Fall 2026 list further down; only the Fall 2027 sections were used. Re-read 27 October 2026: Mary Louise Cashel, who was on the Fall 2027 list when it was read on 17 October, is no longer named anywhere on the page, so she has been removed from the accepting list. The page does not list her as not seeking students either, so she is not recorded as not accepting. Re-read 3 November 2026: Heekyung Lee has been added to the Fall 2027 'Faculty Seeking Students' list, which now names four faculty. She is on our SIU clinical roster and is recorded as accepting.",
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -5014,7 +5014,7 @@
     "Full-time enrollment required"
    ],
    "appInfoSourceUrl": "https://academics.siu.edu/human-behavioral/psychology/doctoral/clinical/information.php",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -5080,7 +5080,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "December 8, 2026",
    "deadlineCycle": "Fall 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$30",
    "otherRequirements": [
@@ -5092,7 +5092,7 @@
     "References from relatives/friends not accepted"
    ],
    "appInfoSourceUrl": "https://spalding.edu/psychology/doctor-of-clinical-psychology/clinical-psychology-admission-requirements/",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -6334,7 +6334,7 @@
    "note": "Clinical names only, read from the department's Faculty Accepting New Students page under its 'Clinical Faculty' heading; the page also lists Behavioral Science faculty, which are not included. All five are recorded as undecided rather than accepting because the page says 'potentially recruiting', which is a hedge. Tia Solomon is a co-mentor only: the page says 'For clinical applicants, Dr. Solomon may co-mentor a clinical student with a clinical faculty member', so she would not be a clinical applicant's sole or primary mentor. '2027-2028 incoming doctoral class' means students starting in Fall 2027.",
    "applicationDeadline": "December 5",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -6343,7 +6343,7 @@
     "Minimum 24 quarter/16 semester credits in non-intro psychology courses including research methods and statistics"
    ],
    "appInfoSourceUrl": "https://www.artsci.uc.edu/natural-sciences/psychology/academic-programs/phd/appinfo.html",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "newlyPostedOn": "2026-10-23",
    "verified": "2026-11-03"
   },
@@ -6364,7 +6364,7 @@
    "note": "The FAQ now asks \"Which faculty members are accepting new graduate students FALL 2027?\" and gives headings for M.A. Psychology, Ph.D. Geropsychology and Ph.D. Trauma Psychology, but publishes no names under any of them yet. The page's own caveat: faculty who are interested in taking new graduate students are not obligated to do so, and whether they can depends on funding. Held as pending until names appear.",
    "applicationDeadline": "November 15",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -6373,7 +6373,7 @@
     "Official transcripts from all institutions required"
    ],
    "appInfoSourceUrl": "https://psychology.uccs.edu/academics/graduate/faqs",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -6728,7 +6728,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "November 15",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50",
    "otherRequirements": [
@@ -6740,7 +6740,7 @@
     "Fee waived for international applicants requiring WES evaluation"
    ],
    "appInfoSourceUrl": "https://www.hartford.edu/academics/schools-colleges/arts-sciences/academics/departments-and-centers/psychology/psyd-clinical-psychology/",
-   "appInfoChecked": "2026-08-18",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -7622,7 +7622,7 @@
    ],
    "applicationDeadline": "December 1",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -7634,7 +7634,7 @@
     "Interview process for selected applicants"
    ],
    "appInfoSourceUrl": "https://psychology.unl.edu/graduate-programs-requirements-and-deadlines/",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "newlyPostedOn": "2026-09-08",
    "verified": "2026-11-03"
   },
@@ -7790,7 +7790,7 @@
    "note": "The list is a Google Doc linked from the application page, and gives a concentration for each of its eleven names. The eight counted here are the ones open to the Clinical concentration -- either \"Clinical\" or \"Any concentration\". Sara Levens, Erika Montanaro and Kristin Sanders are listed for Behavioral Science only and are not counted. The program is a Health Psychology PhD of which Clinical is one concentration, so an applicant should read the doc itself rather than treat these eight as a clinical roster.",
    "applicationDeadline": "December 2",
    "deadlineCycle": "Fall 2027",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -7801,7 +7801,7 @@
     "International applicants: English proficiency documentation required"
    ],
    "appInfoSourceUrl": "https://healthpsych.charlotte.edu/application-information/",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "confirmed": {
     "answer": "yes",
     "on": "2026-09-20",
@@ -7928,7 +7928,7 @@
    "note": "Under the page's 'Clinical Psychology Faculty' heading (verified separately from the adjoining 'Behavioral Science Faculty' and 'Counseling Psychology Faculty' headings, whose names -- e.g. Dougherty, Guillot, Messman, Ryals; Hogge, Hook, Jones, Kaminski, Petrie, Wang, Yang -- were excluded as non-Clinical), the ten Clinical faculty each carry an individual tag: 'Accepting Graduate Students' for Michael Barnett, David Cicero, Ateka A. Contractor, Sharon Rae Jenkins, and Richard Rogers; 'Will not be accepting graduate students during this cycle' for Alisa Garner, Holly Levin-Aspenson, Craig Neumann, Jennifer Schwartz, and Samuel Spencer. The page never names the cycle (no 'Fall 2027' or academic-year range), and UNT only admits in fall for entry a year later with applications opening ~Sept 1/due Dec 1 -- so as of this check it is unclear whether 'this cycle' still reflects the outgoing Fall 2026 review or has already rolled over to Fall 2027. Left name arrays empty and marked pending rather than guess. [Re-checked 2026-08-17: same unlabeled tags found again (still no year/cycle stated, and still before UNT's ~Sept 1 application opening, so the original ambiguity is unresolved); a re-check agent classified Holly Levin-Aspenson as accepting, which conflicts with this note's reading of her as not-accepting — kept as pending pending clean re-verification.]",
    "applicationDeadline": "December 1, 2026",
    "deadlineCycle": "Fall 2027 entry",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -7937,7 +7937,7 @@
     "Letters submitted through GradCAS portal"
    ],
    "appInfoSourceUrl": "https://pahs.unt.edu/psychology/graduate/apply-online-now.html",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -8275,7 +8275,7 @@
    "note": "Each faculty profile carries its own accepting/not-accepting sentence, but the page labels the cohort \"2027-2028 academic year\" rather than an explicit \"Fall 2027\" — per the disambiguation rule and the verifier's own recommendation, not treated as confirmed for Fall 2027 without further clarification. For reference, the page's 2027-2028-labeled not-accepting names were: Christopher G. Beevers, April Highlander, David Schnyer, Nathan Cook, Justin Parent, Nicole Weiss, Ellen Flannery-Schroeder, Mark L. Robbins. Dr. Lopez-Vergara was named as accepting on the same page, same caveat applies. Corrected during verification: The URL loads and belongs to URI Psychology, and the quote appears verbatim, and the accepting/notAccepting split matches the page. However, the page states Lopez-Vergara (and by the page's framing, the cohort) is accepting for the '2027-2028 academic year' — an academic-year range, not an explicit 'Fall 2027' semester designation. Per the disambiguation rule, this should not be treated as confirmed for Fall 2027 without further clarification from the page.",
    "applicationDeadline": "December 1, 2026",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$65",
    "otherRequirements": [
@@ -8286,7 +8286,7 @@
     "TOEFL required if native language is not English"
    ],
    "appInfoSourceUrl": "https://web.uri.edu/psychology/academics/ph-d-program/clinical-psychology/admission/",
-   "appInfoChecked": "2026-08-18",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -8422,7 +8422,7 @@
    "note": "Deadline: December 1 (general program deadline stated elsewhere on site; not repeated on this specific page). Page (and its own title) labels this list 'Mentors 2026-2027' and says only 'the upcoming academic year' rather than an explicit 'Fall 2027' -- given the date of this check, 'academic year 2026-2027' most naturally reads as the cohort entering imminently in Fall 2026, not the Fall 2027 cycle requested. Names listed (Banerjee, Becker, Bradshaw, Brown, Edmunds, Flory, Hudac, Wippold) are therefore not reported as confirmed Fall 2027 accepters.",
    "applicationDeadline": "December 1",
    "deadlineCycle": "Enrollment in the following Fall semester",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50",
    "otherRequirements": [
@@ -8432,7 +8432,7 @@
     "Typical admit undergraduate GPA 3.4-4.0"
    ],
    "appInfoSourceUrl": "https://sc.edu/study/colleges_schools/artsandsciences/psychology/my_psych/current_grad_students/clinical_community/admissions_criteria.php",
-   "appInfoChecked": "2026-08-18",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -8749,7 +8749,7 @@
    "note": "Utah publishes per-faculty 'Opportunities for Students' statements on each professor's own page rather than one central list. The clinical-focus faculty roster is on https://psych.utah.edu/graduate/clinical.php (Asnaani, K. Baucom, B. Baucom, Euler, Himle, Kerig, Palmer, T.W. Smith, Suchy, Ware, P. Williams). Checked Alyssa Palmer's and Katherine J.W. Baucom's individual pages directly; both currently state they are reviewing applications 'for a start in Fall 2026' -- i.e., last cycle's stale statement, not yet updated for Fall 2027. (Note: developmental/health psychologist Bruce Ellis's own page explicitly says 'accepting new graduate students for the Fall 2027,' but he is not listed on the Clinical program's own faculty roster page, so per the cross-program filtering rule he is excluded here.) Because the clinical-specific faculty pages checked have not been updated past Fall 2026, the Fall 2027 list is not yet available.",
    "applicationDeadline": "December 1, 11:59 PM MST",
    "deadlineCycle": "Fall 2027 admission cycle",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$55 (domestic) / $65 (international)",
    "otherRequirements": [
@@ -8760,7 +8760,7 @@
     "Program accepts students once per year, ~4-6 spots"
    ],
    "appInfoSourceUrl": "https://psych.utah.edu/graduate/",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03",
    "facultyStatements": {
     "read": "2026-12-08",
@@ -9852,7 +9852,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": "November 16, 2026",
    "deadlineCycle": "Fall 2027 admission",
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$50 SOPP processing fee, plus PsychologyCAS fee ($80 first program / $60 each additional)",
    "otherRequirements": [
@@ -9865,7 +9865,7 @@
     "Interview required (letters recommended from doctoral-level professionals)"
    ],
    "appInfoSourceUrl": "https://health-education-human-services.wright.edu/professional-psychology/admission",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
@@ -9957,7 +9957,7 @@
    "note": "This is the 'Clinical Psychology Health Emphasis, PhD' program at Ferkauf Graduate School of Psychology (Yeshiva's APA-accredited clinical PhD). Checked the program page, the Ferkauf-wide Admissions page, and the combined faculty listing page -- all list PhD faculty (e.g. Jonathan Feldman, Bari Hillman, Roee Holtzer, Jeffrey Gonzalez, Hannah-Rose Mitchell, Elizabeth Seng, Sugandha Gupta-Louis, Andrea Weinberger, Vance Zemon) but none indicate accepting/not-accepting status for Fall 2027. Deadline (Jan 15) confirmed on the Ferkauf Admissions page.",
    "applicationDeadline": "January 15",
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": null,
    "otherRequirements": [
@@ -9968,7 +9968,7 @@
     "5 prerequisite courses required for non-psych majors"
    ],
    "appInfoSourceUrl": "https://www.yu.edu/ferkauf/admissions",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
@@ -9988,7 +9988,7 @@
    "note": "Deadline removed 2026-09-14: we were reporting December 1, 2026 for Fall 2027, but the program's page states 'Application Review Begins: November 1, 2025' and 'Apply by January 7, 2026' — the previous cycle, and neither date matches what we had. The page has not been updated for Fall 2027, so no deadline is stated here rather than one we cannot source.",
    "applicationDeadline": null,
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "not required",
    "numReferences": 3,
    "applicationFee": "$80 (PSYCAS first program)",
    "otherRequirements": [
@@ -10000,7 +10000,7 @@
     "$40 fee for each additional PSYCAS program"
    ],
    "appInfoSourceUrl": "https://paloaltou.edu/admissions/phd-clinical-psychology",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-11-03"
   },
   {
