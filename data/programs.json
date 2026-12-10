@@ -9651,7 +9651,7 @@
    "note": "Our inference, not the program's wording: PsyD programs of this type generally admit to the incoming class and assign an advisor afterwards, rather than admitting into a named faculty member's lab. This program's page does not state its model either way, so confirm with the program before assuming you need a mentor lined up.",
    "applicationDeadline": null,
    "deadlineCycle": null,
-   "greRequired": "optional",
+   "greRequired": "required",
    "numReferences": 3,
    "applicationFee": "$35 (PSYCAS) plus separate Widener supplemental fee",
    "otherRequirements": [
@@ -9662,7 +9662,7 @@
     "In-person interview if selected as top candidate"
    ],
    "appInfoSourceUrl": "https://www.widener.edu/academics/graduate-studies/clinical-psychology-psyd",
-   "appInfoChecked": "2026-08-17",
+   "appInfoChecked": "2026-12-09",
    "verified": "2026-10-15"
   },
   {
