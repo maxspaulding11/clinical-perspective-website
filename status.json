@@ -1,6 +1,6 @@
 {
  "_readme": "Written by scripts/render_status.py on every build. If builtOn is not recent, the daily build is not running.",
- "builtOn": "2026-12-10",
+ "builtOn": "2026-12-11",
  "studies": {
   "published": 129,
   "newest": "2026-11-24",
