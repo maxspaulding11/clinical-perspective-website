@@ -45,6 +45,31 @@ LOGO = os.path.join(SITE, "assets", "logo.png")
 BASE_URL = "https://theclinicalperspective.org"
 API = os.environ.get("IG_API_BASE", "https://graph.facebook.com/v23.0")
 HANDLE = "@the_clinical_perspective"
+# Every study whose Reel has gone out. The post workflow commits it, so a study
+# is never posted twice: on 2026-12-29 the morning run re-posted study 130,
+# because a build run by hand after 7pm Eastern had dated it that UTC day and
+# the writer then (rightly) wrote nothing new in the morning.
+POSTED = os.path.join(HERE, "ai-reels-posted.json")
+
+
+def posted_before(entry):
+    try:
+        done = json.load(io.open(POSTED, encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return next((p for p in done if p.get("index") == entry["index"]), None)
+
+
+def mark_posted(entry, where):
+    try:
+        done = json.load(io.open(POSTED, encoding="utf-8"))
+    except (OSError, ValueError):
+        done = []
+    done.append({"index": entry["index"], "title": entry["title"], "where": where,
+                 "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
+    with io.open(POSTED, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(done, f, indent=1, ensure_ascii=False)
+        f.write("\n")
 
 sys.path.insert(0, HERE)
 
@@ -599,6 +624,11 @@ def publish_buffer(day, live, key, video_out=None):
         print(f"No AI-written study dated {day}; nothing to post.")
         return 0
     print(f"Study {entry['index']}: {entry['title']}")
+    prior = posted_before(entry)
+    if prior:
+        print(f"  its Reel already went out ({prior.get('when')}); not posting it twice. "
+              f"To post it again on purpose, remove it from scripts/ai-reels-posted.json.")
+        return 0
     if not live:
         print("\nTEST RUN: nothing was rendered or posted. The caption would be:\n\n"
               + caption(entry, {"name": "<track>", "author": "<artist>", "licence": "CC BY"}))
@@ -618,6 +648,7 @@ def publish_buffer(day, live, key, video_out=None):
         pid = buffer_post(key, pick["instagram"]["id"], "instagram", asset, text,
                           thumbnail_ms(entry))
         print(f"  scheduled on Instagram via Buffer (post {pid}), going out in about 5 minutes")
+        mark_posted(entry, "Buffer")
     except (BufferError, SystemExit, Exception) as e:  # noqa: BLE001
         print(f"  NOT POSTED: {e}")
         file_issue_once("Instagram posting is not working",
@@ -669,6 +700,11 @@ def publish(day, live, only_at_hour=None, video_out=None):
         print(f"No AI-written study dated {day}; nothing to post.")
         return 0
     print(f"Study {entry['index']}: {entry['title']}")
+    prior = posted_before(entry)
+    if prior:
+        print(f"  its Reel already went out ({prior.get('when')}); not posting it twice. "
+              f"To post it again on purpose, remove it from scripts/ai-reels-posted.json.")
+        return 0
     if not live:
         print("\nTEST RUN: nothing was rendered or posted. The caption would be:\n\n"
               + caption(entry, {"name": "<track>", "author": "<artist>", "licence": "CC BY"}))
@@ -693,6 +729,7 @@ def publish(day, live, only_at_hour=None, video_out=None):
         text = caption(entry, track)
         media = post_instagram(ig_user, token, video, cover, text)
         print(f"  posted to Instagram: {media}")
+        mark_posted(entry, "Meta")
     except (MetaError, SystemExit, Exception) as e:  # noqa: BLE001
         print(f"  NOT POSTED: {e}")
         file_issue_once("Instagram posting is not working",

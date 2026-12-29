@@ -36,7 +36,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
@@ -69,3 +69,16 @@ jobs:
           python scripts/ig_study_post.py publish \
             ${{ inputs.day && format('--day {0}', inputs.day) || '' }} \
             ${{ (github.event_name == 'workflow_run' || inputs.live) && '--live' || '' }}
+
+      # Remember what went out, so the same study is never posted twice
+      # (scripts/ai-reels-posted.json; the script checks it before posting).
+      - name: Record the post
+        if: ${{ always() }}
+        run: |
+          git add scripts/ai-reels-posted.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Record the AI Reel that was posted"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
