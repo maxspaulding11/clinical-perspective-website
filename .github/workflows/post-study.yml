@@ -1,9 +1,11 @@
 # Post the day's AI-written study as a Reel to Instagram and the Facebook Page.
 #
-# The daily build (about midnight Eastern) writes the study, its Reel script
-# and the Reel's cover. At 06:00 Eastern this renders the Reel in the house
-# format (scripts/reel_maker.py, about 90 seconds) and uploads it. Instagram
-# fetches the cover from the site, so the build has to have deployed it first.
+# The daily build writes the study, its Reel script and the Reel's cover. This
+# runs as soon as that build finishes, renders the Reel in the house format
+# (scripts/reel_maker.py, about 90 seconds) and uploads it. It follows the
+# build rather than a clock because GitHub starts scheduled runs late: the
+# build set for midnight Eastern started between 06:30 and 09:00 in late
+# December 2026, so a fixed 06:00 post would usually find no study yet.
 #
 # It posts through Buffer when the BUFFER_API_KEY secret exists (Meta blocked
 # the account's own developer app, still "API access blocked." on 2026-12-28;
@@ -20,18 +22,16 @@
 name: AI study Reel (Instagram + Facebook)
 
 on:
-  schedule:
-    # GitHub's cron is UTC and ignores daylight saving, so fire at both
-    # candidate hours; --only-at-hour 6 discards the wrong one.
-    - cron: "0 10 * * *"   # 06:00 Eastern in summer
-    - cron: "0 11 * * *"   # 06:00 Eastern in winter
+  workflow_run:
+    workflows: ["Daily build"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       day:
         description: "Day to post (YYYY-MM-DD). Blank = today."
         required: false
       live:
-        description: "Actually post. Unticked = test run: checks the Meta connection and shows the caption."
+        description: "Actually post. Unticked = test run: checks the Buffer (or Meta) connection and shows the caption."
         type: boolean
         default: false
 
@@ -41,6 +41,8 @@ permissions:
 
 jobs:
   post:
+    # After a successful daily build, or when started by hand.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +54,7 @@ jobs:
       # ffmpeg encodes the video; edge-tts is the narrator (the same free
       # Microsoft voices, Andrew and Ava, as every hand-made Reel).
       - name: Install the video tools
-        if: ${{ github.event_name == 'schedule' || inputs.live }}
+        if: ${{ github.event_name == 'workflow_run' || inputs.live }}
         run: |
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install --quiet pillow edge-tts==7.4.3
@@ -66,5 +68,4 @@ jobs:
         run: |
           python scripts/ig_study_post.py publish \
             ${{ inputs.day && format('--day {0}', inputs.day) || '' }} \
-            ${{ github.event_name == 'schedule' && '--only-at-hour 6' || '' }} \
-            ${{ (github.event_name == 'schedule' || inputs.live) && '--live' || '' }}
+            ${{ (github.event_name == 'workflow_run' || inputs.live) && '--live' || '' }}

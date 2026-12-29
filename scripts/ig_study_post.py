@@ -4,7 +4,7 @@
 Two steps, run at different times on purpose:
 
     python scripts/ig_study_post.py make              # in the daily build, ~midnight
-    python scripts/ig_study_post.py publish [--live]  # in post-study.yml, 06:00 Eastern
+    python scripts/ig_study_post.py publish [--live]  # in post-study.yml, after the build
 
 `make` draws the Reel's 1080x1350 cover for the study dated today, if
 scripts/auto_study.py wrote it, and saves it to assets/ig/. The build commits
