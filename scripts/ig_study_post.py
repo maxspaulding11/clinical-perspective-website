@@ -52,12 +52,10 @@ sys.path.insert(0, HERE)
 # ------------------------------------------------------------------ which study
 
 def eastern_today():
-    try:
-        from zoneinfo import ZoneInfo
-        return datetime.datetime.now(ZoneInfo("America/New_York")).date()
-    except Exception:  # noqa: BLE001 - no tzdata; UTC-5 is right most of the year
-        return (datetime.datetime.now(datetime.timezone.utc)
-                - datetime.timedelta(hours=5)).date()
+    """The date the writer and build.py use: date.today() on the machine that
+    runs them (UTC on GitHub). It must match, or a build that runs after 7pm
+    Eastern dates the study tomorrow and this looks for one dated today."""
+    return datetime.date.today()
 
 
 def todays_study(day):
@@ -713,7 +711,7 @@ def main():
     ap.add_argument("step", choices=["make", "publish", "preview"],
                     help="preview: render the day's Reel to --out and post nothing")
     ap.add_argument("--out", help="preview: where to write the .mp4")
-    ap.add_argument("--day", help="YYYY-MM-DD; default today in New York")
+    ap.add_argument("--day", help="YYYY-MM-DD; default today, as the build sees it")
     ap.add_argument("--live", action="store_true", help="publish: actually post")
     ap.add_argument("--only-at-hour", type=int, default=None)
     args = ap.parse_args()
