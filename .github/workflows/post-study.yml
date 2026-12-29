@@ -12,7 +12,7 @@
 #
 # To switch posting off, disable this workflow in the Actions tab. The studies
 # keep being written and published on the site either way.
-name: Post the day's study Reel
+name: AI study Reel (Instagram + Facebook)
 
 on:
   schedule:
