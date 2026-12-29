@@ -5,6 +5,11 @@
 # format (scripts/reel_maker.py, about 90 seconds) and uploads it. Instagram
 # fetches the cover from the site, so the build has to have deployed it first.
 #
+# It posts through Buffer when the BUFFER_API_KEY secret exists (Meta blocked
+# the account's own developer app, still "API access blocked." on 2026-12-28;
+# Buffer publishes through its own approved app). Without that secret it tries
+# Meta directly with IG_ACCESS_TOKEN.
+#
 # Days without an AI-written study post nothing and pass. If Meta rejects the
 # token (it blocked the developer account twice in October 2026), the run still
 # passes: scripts/ig_study_post.py opens one GitHub issue labelled "instagram",
@@ -54,6 +59,7 @@ jobs:
 
       - name: Post
         env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

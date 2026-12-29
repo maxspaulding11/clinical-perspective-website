@@ -450,6 +450,190 @@ def file_issue_once(title, body):
         print(f"  could not file the issue: {err.code}")
 
 
+# ------------------------------------------------------------------ Buffer
+#
+# Meta blocked this account's developer app (October 2026, and still on
+# 2026-12-28: "API access blocked."). Buffer publishes through its own approved
+# Meta app instead, so when BUFFER_API_KEY is set the Reel goes through Buffer.
+# Free plan: 3 channels, 10 scheduled posts each, API included. Docs:
+# https://developers.buffer.com (GraphQL at api.buffer.com, uploads by tus).
+
+BUFFER_API = "https://api.buffer.com"
+BUFFER_UPLOADS = "https://uploads.buffer.com/uploads"
+
+
+class BufferError(Exception):
+    pass
+
+
+def gql(key, query, variables=None):
+    body = json.dumps({"query": query, "variables": variables or {}}).encode()
+    req = urllib.request.Request(BUFFER_API, data=body, method="POST", headers={
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+        "User-Agent": "the-clinical-perspective/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            out = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise BufferError(f"Buffer API error {e.code}: {e.read().decode(errors='replace')[:400]}")
+    if out.get("errors"):
+        raise BufferError("Buffer: " + "; ".join(x.get("message", "?") for x in out["errors"]))
+    return out["data"]
+
+
+def buffer_channels(key):
+    """The organisation id and the Instagram and Facebook channels, looked up
+    each run rather than stored, so reconnecting a channel needs no change here."""
+    orgs = gql(key, "{ account { organizations { id name } } }")["account"]["organizations"]
+    if not orgs:
+        raise BufferError("the Buffer account has no organisation")
+    org = orgs[0]["id"]
+    chans = gql(key, "query($o: OrganizationId!) { channels(input: {organizationId: $o}) "
+                     "{ id name service } }", {"o": org})["channels"]
+    pick = {}
+    for c in chans:
+        svc = str(c.get("service", "")).lower()
+        if svc in ("instagram", "facebook") and svc not in pick:
+            pick[svc] = c
+    return org, pick
+
+
+def buffer_problem(key):
+    """(problem or None, organisation id, {service: channel})."""
+    try:
+        org, pick = buffer_channels(key)
+    except BufferError as e:
+        return str(e), None, {}
+    if "instagram" not in pick:
+        return "no Instagram channel is connected in Buffer", org, pick
+    return None, org, pick
+
+
+def buffer_upload(key, org, path):
+    """Upload the video with the tus protocol in a single request (a Reel is a
+    few MB; the limit per request is 100 MB) and return Buffer's asset id."""
+    import base64
+    data = open(path, "rb").read()
+    meta = ",".join(f"{k} {base64.b64encode(v.encode()).decode()}"
+                    for k, v in (("filename", os.path.basename(path)), ("organizationId", org)))
+    req = urllib.request.Request(BUFFER_UPLOADS, data=data, method="POST", headers={
+        "Authorization": f"Bearer {key}", "Tus-Resumable": "1.0.0",
+        "Content-Type": "application/offset+octet-stream",
+        "Upload-Length": str(len(data)), "Upload-Metadata": meta,
+        "User-Agent": "the-clinical-perspective/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            raw = r.read().decode(errors="replace")
+            location = r.headers.get("Location") or ""
+    except urllib.error.HTTPError as e:
+        raise BufferError(f"Buffer upload failed {e.code}: {e.read().decode(errors='replace')[:400]}")
+    try:
+        body = json.loads(raw) if raw.strip() else {}
+    except ValueError:
+        body = {}
+    asset = body.get("id") or (body.get("asset") or {}).get("id") or location.rstrip("/").rsplit("/", 1)[-1]
+    if not asset:
+        raise BufferError(f"Buffer upload gave no asset id: {raw[:300]}")
+    return asset
+
+
+CREATE_POST = """mutation($input: CreatePostInput!) {
+  createPost(input: $input) {
+    __typename
+    ... on PostActionSuccess { post { id } }
+    ... on MutationError { message }
+  }
+}"""
+
+
+def buffer_post(key, channel, service, asset, text, thumb_ms):
+    """Schedule the Reel a few minutes ahead. Returns Buffer's post id."""
+    due = (datetime.datetime.now(datetime.timezone.utc)
+           + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    meta = ({"instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": True}}
+            if service == "instagram" else {"facebook": {"type": "reel"}})
+    video = {"id": asset}
+    if thumb_ms is not None:
+        video["metadata"] = {"thumbnailOffset": thumb_ms}
+    inp = {"channelId": channel, "text": text, "schedulingType": "automatic",
+           "mode": "customScheduled", "dueAt": due, "needsApproval": False,
+           "assets": [{"video": video}], "metadata": meta}
+    last = None
+    # The asset may still be processing just after the upload, and a chosen
+    # cover frame is a paid feature on some plans: retry, then drop the frame.
+    for attempt in range(6):
+        try:
+            res = gql(key, CREATE_POST, {"input": inp})["createPost"]
+        except BufferError as e:
+            res, last = None, str(e)
+        if res and res.get("post"):
+            return res["post"]["id"]
+        if res:
+            last = f"{res.get('__typename')}: {res.get('message')}"
+        if attempt == 2 and "metadata" in video:
+            video.pop("metadata")
+        time.sleep(10)
+    raise BufferError(f"Buffer would not create the {service} post: {last}")
+
+
+def thumbnail_ms(entry):
+    """Cover frame: the moment the counting figure lands, roughly. Lines are
+    about equal in length, so block k of 9 starts near k/9 of the speech."""
+    stat = (entry.get("reel") or {}).get("stat") or {}
+    k = stat.get("block", 4)
+    return int((0.9 + 27 * (k + 0.7) / 9) * 1000)
+
+
+BUFFER_FALLBACK = ("The study is on the site; only the Reel is missing. Open Buffer "
+                   "(publish.buffer.com): a channel may need reconnecting, or the "
+                   "free plan's 10 scheduled posts per channel may be full. Close "
+                   "this issue once it works and it will report the next failure.")
+
+
+def publish_buffer(day, live, key, video_out=None):
+    problem, org, pick = buffer_problem(key)
+    print(f"Buffer connection: {'NOT WORKING: ' + problem if problem else 'working'}")
+    for svc, c in pick.items():
+        print(f"  {svc}: {c.get('name')}")
+    entry = todays_study(day)
+    if not entry:
+        print(f"No AI-written study dated {day}; nothing to post.")
+        return 0
+    print(f"Study {entry['index']}: {entry['title']}")
+    if not live:
+        print("\nTEST RUN: nothing was rendered or posted. The caption would be:\n\n"
+              + caption(entry, {"name": "<track>", "author": "<artist>", "licence": "CC BY"}))
+        return 0
+    if problem:
+        print(f"  NOT POSTED: {problem}")
+        file_issue_once("Instagram posting is not working",
+                        f"Today's Reel could not go out: {problem}.\n\n{BUFFER_FALLBACK}")
+        return 0
+    try:
+        video = video_out or os.path.join(tempfile.gettempdir(), f"study-{entry['index']}.mp4")
+        print("  rendering the Reel")
+        track = make_video(entry, video)
+        text = caption(entry, track)
+        asset = buffer_upload(key, org, video)
+        print(f"  uploaded to Buffer: asset {asset}")
+        pid = buffer_post(key, pick["instagram"]["id"], "instagram", asset, text,
+                          thumbnail_ms(entry))
+        print(f"  scheduled on Instagram via Buffer (post {pid}), going out in about 5 minutes")
+    except (BufferError, SystemExit, Exception) as e:  # noqa: BLE001
+        print(f"  NOT POSTED: {e}")
+        file_issue_once("Instagram posting is not working",
+                        f"Posting the Reel for study {entry['index']} through Buffer failed:"
+                        f"\n\n```\n{e}\n```\n\n{BUFFER_FALLBACK}")
+        return 0
+    if "facebook" in pick:
+        try:
+            pid = buffer_post(key, pick["facebook"]["id"], "facebook", asset, text, None)
+            print(f"  scheduled on Facebook via Buffer (post {pid})")
+        except BufferError as e:
+            print(f"  Facebook failed (Instagram already scheduled): {e}")
+    return 0
+
+
 FALLBACK = ("The study is on the site; only the Instagram and Facebook Reel are "
             "missing. If Meta has blocked the developer account again, the "
             "fallback is a scheduling service (option 2). Close this issue once "
@@ -467,6 +651,10 @@ def publish(day, live, only_at_hour=None, video_out=None):
                 return 0
         except Exception:  # noqa: BLE001
             pass
+    # Buffer when it is set up: Meta has blocked the direct route.
+    if os.environ.get("BUFFER_API_KEY"):
+        return publish_buffer(day, live, os.environ["BUFFER_API_KEY"], video_out)
+    print("Buffer: not set up (no BUFFER_API_KEY secret), so trying Meta directly.")
     token, ig_user = os.environ.get("IG_ACCESS_TOKEN"), os.environ.get("IG_USER_ID")
     problem = token_problem(token) or (None if ig_user else "IG_USER_ID is not set")
     print(f"Meta connection: {'NOT WORKING: ' + problem if problem else 'working'}")
