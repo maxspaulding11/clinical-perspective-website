@@ -1,0 +1,8 @@
+{
+ "_readme": "Settings for scripts/auto_study.py, which writes one study a day. enabled: false stops it. monthlyBudgetUSD: it stops for the rest of the month once the Claude API cost it has logged reaches this. effort: how hard Claude works on writing and checking (low, medium, high, xhigh, max). searchWindowDays: how old a paper may be, in days since PubMed added it. maxAttemptsPerDay: how many papers it may try before giving up for the day.",
+ "enabled": true,
+ "monthlyBudgetUSD": 30,
+ "effort": "high",
+ "searchWindowDays": [7, 90],
+ "maxAttemptsPerDay": 3
+}

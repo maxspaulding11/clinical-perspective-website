@@ -1,0 +1,18 @@
+        <h3 id="ai-summaries">Summaries written by AI</h3>
+        <p>
+          Since {since}, some summaries have been written by AI so that a new study
+          can appear every day. Each one says so at the top of its page, in place of
+          a byline. Claude, an AI model made by Anthropic, writes it from the paper:
+          the full text where it is freely available, otherwise the abstract. Before
+          it is published, a separate AI pass compares every claim and every number
+          with the paper, and a summary that fails is held back, not published.
+          The citation details are copied from PubMed and the publisher, never
+          written by the AI.
+        </p>
+        <p>
+          <strong>No person reads an AI-written summary before it goes live.</strong>
+          The checks catch most errors, but they cannot promise to catch every one,
+          so the original study is always linked for you to check, and the same
+          public-corrections promise applies. Summaries signed by Maxamus Spaulding
+          were written by him.
+        </p>

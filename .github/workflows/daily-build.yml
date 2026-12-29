@@ -20,9 +20,11 @@ on:
     - cron: "0 5 * * *"
   workflow_dispatch:
 
-# Only to commit the rebuilt pages back.
+# contents: to commit the rebuilt pages back. issues: so scripts/auto_study.py
+# can open an issue when it holds a study back (GitHub emails the owner).
 permissions:
   contents: write
+  issues: write
 
 # Never two at once: both would build the same output and the second would
 # fail to push.
@@ -33,6 +35,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Declared for the job, not the step, because a step's `if:` cannot see
+    # the step's own env. Empty when the secret has not been added.
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,8 +53,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      # No pip install: the build imports nothing outside the standard
-      # library. pypdf is used by scripts/outcomes.py, which is not run here.
+      # Write today's study, if nothing is already dated today. It needs the
+      # ANTHROPIC_API_KEY repository secret; without it this step is skipped
+      # and the build runs exactly as before. It is allowed to fail: a bad day
+      # for the writer must never stop the rest of the site from building.
+      # The library version is pinned so an SDK release cannot change
+      # behaviour overnight; raise it deliberately.
+      - name: Write today's study
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pip install --quiet anthropic==2.25.0
+          python scripts/auto_study.py
+
+      # The build itself imports nothing outside the standard library. pypdf
+      # is used by scripts/outcomes.py, which is not run here.
       - name: Build
         run: python scripts/build.py
 
