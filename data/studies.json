@@ -2062,5 +2062,27 @@
     "doi": "10.1016/S2215-0366(26)00191-4",
     "sourceUrl": "https://doi.org/10.1016/S2215-0366(26)00191-4",
     "instagram": ""
+  },
+  {
+    "slug": "four-day-concentrated-exposure-therapy-for-ocd-outperformed",
+    "index": 130,
+    "title": "A four-day concentrated exposure therapy for OCD outperformed unguided online CBT in a randomised trial",
+    "tag": "Treatment",
+    "blurb": "In a trial of 119 adults with OCD, the Bergen 4-day treatment reduced symptoms more than unguided internet CBT. At 3 months, 61.4% vs 25.0% had responded and 42.1% vs 13.6% were in remission.",
+    "date": "2026-12-29",
+    "summary": "Obsessive-compulsive disorder is common and often chronic, and exposure and response prevention is the recommended first-line psychological treatment, yet therapist shortages and long waits limit access. The Bergen 4-day treatment compresses exposure therapy into four consecutive days of small-group work with one therapist per patient, after two preparatory sessions. Earlier evidence came mostly from uncontrolled studies. This single-centre randomised trial in Hamburg enrolled 119 adults with OCD, 66.4% of them women, assigning 60 to the Bergen treatment and 59 to an unguided eight-module internet CBT programme. Blinded assessors rated symptoms on the Yale-Brown Obsessive Compulsive Scale at intervals up to 3 months, and all randomised participants were analysed. The Bergen group improved more, with a mean difference of 7.86 points after treatment (Hedges g -1.64) and 5.61 points at 3 months (g -0.99). At 3 months, 61.4% had responded versus 25.0% with internet CBT, and 42.1% versus 13.6% were in remission. Depression, quality of life, functioning and treatment satisfaction also favoured the Bergen treatment, although the internet group improved too. The authors see the two as complementary in stepped care: internet CBT as an accessible first step, the Bergen treatment as a more intensive second-line option. The limits are real. The two arms differed greatly in therapist contact, so the trial cannot separate the concentrated format from therapist time, and it did not compare the treatment with standard face-to-face exposure therapy. Follow-up lasted only 3 months at a single centre, participants and therapists knew their allocation, both groups could continue usual care, and secondary outcomes were not corrected for multiple testing. Within those limits, the trial gives good evidence that this concentrated format outperforms unguided online self-help in the short term, while its edge over conventional therapy remains untested.",
+    "journal": "JAMA Network Open",
+    "authors": "Lena Jelinek, et al.",
+    "pubdate": "October 2026",
+    "pmid": "42895747",
+    "doi": "10.1001/jamanetworkopen.2026.39281",
+    "sourceUrl": "https://doi.org/10.1001/jamanetworkopen.2026.39281",
+    "instagram": "",
+    "writtenBy": {
+      "model": "claude-opus-5-5",
+      "basis": "full text",
+      "checked": "2026-12-29",
+      "foundVia": "pubmed search"
+    }
   }
 ]
