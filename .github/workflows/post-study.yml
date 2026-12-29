@@ -1,0 +1,55 @@
+# Post the day's AI-written study to Instagram and the Facebook Page.
+#
+# The daily build (about midnight Eastern) writes the study and draws its card;
+# this posts the card at 06:00 Eastern, by which time the site has deployed it.
+# Instagram fetches the image from the site itself, so it has to be live first.
+#
+# Days without an AI-written study post nothing and pass. If Meta rejects the
+# token (it blocked the developer account twice in October 2026), the run still
+# passes: scripts/ig_study_post.py opens one GitHub issue labelled "instagram",
+# which GitHub emails to the owner, and stays quiet until that issue is closed.
+#
+# To switch posting off, disable this workflow in the Actions tab. The studies
+# keep being written and published on the site either way.
+name: Post the day's study
+
+on:
+  schedule:
+    # GitHub's cron is UTC and ignores daylight saving, so fire at both
+    # candidate hours; --only-at-hour 6 discards the wrong one.
+    - cron: "0 10 * * *"   # 06:00 Eastern in summer
+    - cron: "0 11 * * *"   # 06:00 Eastern in winter
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day to post (YYYY-MM-DD). Blank = today."
+        required: false
+      live:
+        description: "Actually post. Unchecked = test run: checks the Meta connection and shows the caption."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/ig_study_post.py publish \
+            ${{ inputs.day && format('--day {0}', inputs.day) || '' }} \
+            ${{ github.event_name == 'schedule' && '--only-at-hour 6' || '' }} \
+            ${{ (github.event_name == 'schedule' || inputs.live) && '--live' || '' }}

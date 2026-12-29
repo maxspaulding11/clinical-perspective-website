@@ -353,7 +353,9 @@ Shape:
 - title: a plain-English statement of the main finding, as a reader would search for it, not the paper's own title. Sentence case, at most 120 characters, no full stop at the end.
 - blurb: one or two sentences, 150 to 300 characters: the finding and the key numbers behind it.
 - summary: one paragraph of 260 to 420 words. Why the question matters; what was done (design, who, how many, how it was measured); what was found, with the numbers; what the authors conclude; what limits it; then a final sentence with the practical message, stated with the confidence the evidence allows.
-- tag: exactly one of the tags listed."""
+- tag: exactly one of the tags listed.
+- cardHead and cardAccent: the headline for the Instagram image, read as two halves of one short phrase, the second set in italics. Together at most 44 characters. Examples of the house style: "Two PTSD therapies," + "one hard question"; "Treatment resistance" + "at 28.6%"; "Prescription apps," + "very low evidence". Any number in them must come from the paper, like everything else.
+- hashtags: 10 to 15 relevant Instagram hashtags, lowercase, without the # sign and without spaces, specific ones first and broad ones (psychology, mentalhealth, research) last."""
 
 WRITE_SCHEMA = {
     "type": "object",
@@ -362,8 +364,11 @@ WRITE_SCHEMA = {
         "tag": {"type": "string", "enum": TAGS},
         "blurb": {"type": "string"},
         "summary": {"type": "string"},
+        "cardHead": {"type": "string"},
+        "cardAccent": {"type": "string"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["title", "tag", "blurb", "summary"],
+    "required": ["title", "tag", "blurb", "summary", "cardHead", "cardAccent", "hashtags"],
     "additionalProperties": False,
 }
 
@@ -385,7 +390,7 @@ def write(paper, basis, examples, effort, usage, problems=None, previous=None):
 
 CHECK_SYSTEM = """You are the fact-checker for The Clinical Perspective, an educational site that summarises clinical psychology and mental health research. Your job is to find what is wrong with a draft summary before it is published. You did not write it and have no reason to defend it.
 
-Compare every statement in the draft (title, blurb and summary) with the paper. A statement passes only if the paper directly supports it. Fail it if:
+Compare every statement in the draft (title, blurb, summary, and the image headline cardHead + cardAccent) with the paper. Ignore the hashtags. A statement passes only if the paper directly supports it. Fail it if:
 - a number is absent from the paper, attached to the wrong group, outcome or time point, or rounded so it misleads;
 - the design, sample, setting, population or measures are described wrongly;
 - a finding is stated more strongly or more certainly than the paper reports, or a non-significant result is presented as an effect;
@@ -435,11 +440,15 @@ def mechanical_problems(d, paper):
         p.append(f"The blurb is {len(d['blurb'])} characters; it should be 150 to 300.")
     if not SUMMARY_RANGE[0] <= len(d["summary"]) <= SUMMARY_RANGE[1]:
         p.append(f"The summary is {len(d['summary'])} characters; it should be 260 to 420 words.")
+    card = f"{d['cardHead']} {d['cardAccent']}"
+    if len(card) > 48 or not d["cardHead"].strip() or not d["cardAccent"].strip():
+        p.append(f"The image headline '{card}' must be two short halves, 44 characters or fewer in all.")
     if d["tag"] not in TAGS:
         p.append(f"'{d['tag']}' is not one of the tags.")
-    if any("TODO" in d[k] for k in d):
+    if any("TODO" in str(d[k]) for k in d):
         p.append("The text contains the placeholder TODO.")
-    missing = sorted(numbers(" ".join((d["title"], d["blurb"], d["summary"])))
+    missing = sorted(numbers(" ".join((d["title"], d["blurb"], d["summary"],
+                                       d["cardHead"], d["cardAccent"])))
                      - numbers(paper), key=lambda x: float(x))
     if missing:
         p.append("These numbers do not appear anywhere in the paper: "
@@ -609,6 +618,9 @@ def main():
             "url": (f"https://pubmed.ncbi.nlm.nih.gov/{rec['pmid']}/" if rec.get("pmid")
                     else f"https://doi.org/{rec['doi']}"),
             "instagram": "",
+            "card": {"head": d["cardHead"].strip(), "accent": d["cardAccent"].strip()},
+            "hashtags": [re.sub(r"[^a-z0-9_]", "", h.lower().lstrip("#"))
+                         for h in d["hashtags"]][:15],
             "writtenBy": {"model": MODEL, "basis": basis, "checked": today.isoformat(),
                           "foundVia": cand["from"]},
         }

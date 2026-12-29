@@ -68,6 +68,16 @@ jobs:
           pip install --quiet anthropic==2.25.0
           python scripts/auto_study.py
 
+      # The Instagram card for an AI-written study, committed with the rest so
+      # the site serves it: Instagram fetches the picture from a public URL
+      # and cannot take an upload. post-study.yml posts it at 06:00 Eastern.
+      # A day without an AI-written study makes nothing.
+      - name: Make today's Instagram card
+        continue-on-error: true
+        run: |
+          pip install --quiet pillow
+          python scripts/ig_study_post.py make
+
       # The build itself imports nothing outside the standard library. pypdf
       # is used by scripts/outcomes.py, which is not run here.
       - name: Build
