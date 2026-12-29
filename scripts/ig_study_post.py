@@ -308,7 +308,9 @@ def make_video(entry, dest):
     r = entry["reel"]
     spec = {"post": entry["index"], "tag": entry["tag"], "voice": r["voice"],
             "theme": r["theme"], "symbol": r["symbol"], "blocks": r["blocks"],
-            "stat": r.get("stat")}
+            "stat": r.get("stat"),
+            # The designed cover opens the Reel, so it is also the thumbnail.
+            "intro": reel_maker.intro_frame(render(entry))}
     return reel_maker.make_reel(spec, dest)["track"]
 
 
@@ -575,11 +577,10 @@ def buffer_post(key, channel, service, asset, text, thumb_ms):
 
 
 def thumbnail_ms(entry):
-    """Cover frame: the moment the counting figure lands, roughly. Lines are
-    about equal in length, so block k of 9 starts near k/9 of the speech."""
-    stat = (entry.get("reel") or {}).get("stat") or {}
-    k = stat.get("block", 4)
-    return int((0.9 + 27 * (k + 0.7) / 9) * 1000)
+    """Cover frame: inside the half-second title card that opens every Reel,
+    which is the designed cover. (Buffer's free plan ignores this and
+    Instagram takes the first frame, which is the same card.)"""
+    return 200
 
 
 BUFFER_FALLBACK = ("The study is on the site; only the Reel is missing. Open Buffer "

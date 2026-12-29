@@ -648,6 +648,14 @@ def render(post, tracks, plate_only=False):
 
         frame.paste(Image.alpha_composite(
             frame.crop(band).convert("RGBA"), overlay).convert("RGB"), band[:2])
+        # The cover as a title card: held, then faded into the Reel, all
+        # inside the silent lead-in. Instagram takes the first frame as the
+        # grid thumbnail when no cover can be uploaded (Buffer's free plan),
+        # so this is what makes the grid match the hand-made Reels.
+        intro = post.get("intro")
+        if intro is not None and t < INTRO_HOLD + INTRO_FADE:
+            k = 1.0 if t < INTRO_HOLD else 1.0 - (t - INTRO_HOLD) / INTRO_FADE
+            frame = Image.blend(frame, intro, max(0.0, min(1.0, k)))
         proc.stdin.write(frame.tobytes())
 
     proc.stdin.close()
@@ -688,6 +696,25 @@ def fmt_stat(stat, progress):
 
 
 THEME_ORDER = ["blue", "green", "plum", "orange", "slate"]
+
+# Title card timing, inside the 0.9 s of silence before the first line.
+INTRO_HOLD, INTRO_FADE = 0.5, 0.35
+
+
+def intro_frame(cover):
+    """A 1080x1350 cover set on a 1080x1920 frame: the cover centred, the
+    space above and below filled by stretching the cover's own top and bottom
+    rows, so its gradient runs on with no seam. Instagram's grid shows the
+    middle of the frame, which is the cover."""
+    cover = cover.convert("RGB")
+    ch = round(cover.height * W / cover.width)
+    cover = cover.resize((W, ch), Image.LANCZOS)
+    top = (H - ch) // 2
+    bg = Image.new("RGB", (W, H))
+    bg.paste(cover.crop((0, 0, W, 1)).resize((W, top)), (0, 0))
+    bg.paste(cover.crop((0, ch - 1, W, ch)).resize((W, H - top - ch)), (0, top + ch))
+    bg.paste(cover, (0, top))
+    return bg
 
 
 def make_reel(post, dest):
