@@ -68,11 +68,11 @@ jobs:
           pip install --quiet anthropic==2.25.0
           python scripts/auto_study.py
 
-      # The Instagram card for an AI-written study, committed with the rest so
-      # the site serves it: Instagram fetches the picture from a public URL
-      # and cannot take an upload. post-study.yml posts it at 06:00 Eastern.
+      # The cover of the Reel for an AI-written study, committed with the rest
+      # so the site serves it: Instagram takes a Reel's cover only as a public
+      # URL. post-study.yml renders and posts the Reel at 06:00 Eastern.
       # A day without an AI-written study makes nothing.
-      - name: Make today's Instagram card
+      - name: Make today's Reel cover
         continue-on-error: true
         run: |
           pip install --quiet pillow

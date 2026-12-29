@@ -76,7 +76,7 @@ SITE_ORIGIN = "https://theclinicalperspective.org"
 TAGS = draft.TAGS
 TITLE_MAX = 130
 BLURB_RANGE = (120, 320)
-SUMMARY_RANGE = (1200, 3400)
+SUMMARY_RANGE = (1200, 2600)
 FULLTEXT_MAX_CHARS = 120_000   # about 30,000 tokens; long papers are cut at the end
 
 
@@ -352,10 +352,19 @@ Rules that are never broken:
 Shape:
 - title: a plain-English statement of the main finding, as a reader would search for it, not the paper's own title. Sentence case, at most 120 characters, no full stop at the end.
 - blurb: one or two sentences, 150 to 300 characters: the finding and the key numbers behind it.
-- summary: one paragraph of 260 to 420 words. Why the question matters; what was done (design, who, how many, how it was measured); what was found, with the numbers; what the authors conclude; what limits it; then a final sentence with the practical message, stated with the confidence the evidence allows.
+- summary: one paragraph of 230 to 320 words. Why the question matters; what was done (design, who, how many, how it was measured); what was found, with the numbers; what the authors conclude; what limits it; then a final sentence with the practical message, stated with the confidence the evidence allows.
 - tag: exactly one of the tags listed.
 - cardHead and cardAccent: the headline for the Instagram image, read as two halves of one short phrase, the second set in italics. Together at most 44 characters. Examples of the house style: "Two PTSD therapies," + "one hard question"; "Treatment resistance" + "at 28.6%"; "Prescription apps," + "very low evidence". Any number in them must come from the paper, like everything else.
+- reel: the script for a 30-second Instagram Reel, read aloud by a narrator while each line appears on screen. Exactly 9 lines in reelBlocks, 55 to 68 words in all. Each line is ONE short spoken sentence (no full stops inside a line). It is spoken, so write numbers in words and round them for the ear ("seventy patients", "five and a half thousand", "two in three"); never digits in the lines. Open with why it matters or a question, then who was studied and how, then the finding, then what it cannot show, and end on the practical message at the strength the evidence allows. The same rules on accuracy apply to every line. Example of the house style:
+    "Do steps matter for teenage mental health?" / "A study tracked five and a half thousand young adolescents." / "More steps, fewer mental health problems." / "With no plateau." / "More steps also meant thicker cortex in places." / "Statistically, that mediated the link a year later." / "But this is observation, not an experiment." / "Active children differ in many other ways." / "A promising link, not yet a cause."
+- reelStat: the one figure that counts up on screen while a line is spoken: value (a number exactly as the paper reports it, e.g. 67 or 12.5 or 5515), suffix ("%" or ""), label (2 to 5 words saying what it counts, e.g. "STILL HAD SYMPTOMS", "ADOLESCENTS TRACKED"), and block (the 0-based index of the line it accompanies, the line where that figure is spoken).
+- reelSymbol: the line-drawn symbol shown at the top of the Reel, the one closest to the subject.
 - hashtags: 10 to 15 relevant Instagram hashtags, lowercase, without the # sign and without spaces, specific ones first and broad ones (psychology, mentalhealth, research) last."""
+
+# The symbols scripts/reel_maker.py can draw, by subject.
+REEL_SYMBOLS = ["brain", "scales", "phone", "heart", "shield", "bars", "clock", "pill",
+                "grid4", "wave", "network", "stack", "clipboard", "map", "donut",
+                "monitor", "podium", "flame", "headset", "book", "briefcase"]
 
 WRITE_SCHEMA = {
     "type": "object",
@@ -367,8 +376,18 @@ WRITE_SCHEMA = {
         "cardHead": {"type": "string"},
         "cardAccent": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
+        "reelBlocks": {"type": "array", "items": {"type": "string"}},
+        "reelStat": {
+            "type": "object",
+            "properties": {"value": {"type": "number"}, "suffix": {"type": "string", "enum": ["%", ""]},
+                           "label": {"type": "string"}, "block": {"type": "integer"}},
+            "required": ["value", "suffix", "label", "block"],
+            "additionalProperties": False,
+        },
+        "reelSymbol": {"type": "string", "enum": REEL_SYMBOLS},
     },
-    "required": ["title", "tag", "blurb", "summary", "cardHead", "cardAccent", "hashtags"],
+    "required": ["title", "tag", "blurb", "summary", "cardHead", "cardAccent", "hashtags",
+                 "reelBlocks", "reelStat", "reelSymbol"],
     "additionalProperties": False,
 }
 
@@ -390,7 +409,7 @@ def write(paper, basis, examples, effort, usage, problems=None, previous=None):
 
 CHECK_SYSTEM = """You are the fact-checker for The Clinical Perspective, an educational site that summarises clinical psychology and mental health research. Your job is to find what is wrong with a draft summary before it is published. You did not write it and have no reason to defend it.
 
-Compare every statement in the draft (title, blurb, summary, and the image headline cardHead + cardAccent) with the paper. Ignore the hashtags. A statement passes only if the paper directly supports it. Fail it if:
+Compare every statement in the draft (title, blurb, summary, the image headline cardHead + cardAccent, every line of the Reel script reelBlocks, and the on-screen figure reelStat with its label) with the paper. The Reel lines are spoken, so numbers in them are written in words and rounded; a rounding is fine if it is honest ("seventy" for 70, "five and a half thousand" for 5,515), wrong if it changes the meaning. Ignore the hashtags and the symbol. A statement passes only if the paper directly supports it. Fail it if:
 - a number is absent from the paper, attached to the wrong group, outcome or time point, or rounded so it misleads;
 - the design, sample, setting, population or measures are described wrongly;
 - a finding is stated more strongly or more certainly than the paper reports, or a non-significant result is presented as an effect;
@@ -439,16 +458,33 @@ def mechanical_problems(d, paper):
     if not BLURB_RANGE[0] <= len(d["blurb"]) <= BLURB_RANGE[1]:
         p.append(f"The blurb is {len(d['blurb'])} characters; it should be 150 to 300.")
     if not SUMMARY_RANGE[0] <= len(d["summary"]) <= SUMMARY_RANGE[1]:
-        p.append(f"The summary is {len(d['summary'])} characters; it should be 260 to 420 words.")
+        p.append(f"The summary is {len(d['summary'].split())} words; it should be 230 to 320.")
     card = f"{d['cardHead']} {d['cardAccent']}"
     if len(card) > 48 or not d["cardHead"].strip() or not d["cardAccent"].strip():
         p.append(f"The image headline '{card}' must be two short halves, 44 characters or fewer in all.")
+    blocks = d["reelBlocks"]
+    words = sum(len(b.split()) for b in blocks)
+    if len(blocks) != 9:
+        p.append(f"The Reel script has {len(blocks)} lines; it needs exactly 9.")
+    if not 50 <= words <= 72:
+        p.append(f"The Reel script is {words} words; it needs 55 to 68 to fit 30 seconds.")
+    if any(re.search(r"[.!?]\s+\S", b.strip()) for b in blocks):
+        p.append("Each Reel line must be one sentence, with no full stop inside it.")
+    if any(re.search(r"\d", b) for b in blocks):
+        p.append("Write numbers in the Reel lines as words, as they are spoken.")
+    st = d["reelStat"]
+    if not 0 <= st["block"] < max(1, len(blocks)):
+        p.append("reelStat.block must be the index of one of the 9 lines.")
+    if not 0 < len(st["label"]) <= 32:
+        p.append("reelStat.label must be a few words, 32 characters at most.")
     if d["tag"] not in TAGS:
         p.append(f"'{d['tag']}' is not one of the tags.")
     if any("TODO" in str(d[k]) for k in d):
         p.append("The text contains the placeholder TODO.")
+    v = d["reelStat"]["value"]
+    stat = f"{v:g}" if isinstance(v, float) and not v.is_integer() else str(int(v))
     missing = sorted(numbers(" ".join((d["title"], d["blurb"], d["summary"],
-                                       d["cardHead"], d["cardAccent"])))
+                                       d["cardHead"], d["cardAccent"], stat)))
                      - numbers(paper), key=lambda x: float(x))
     if missing:
         p.append("These numbers do not appear anywhere in the paper: "
@@ -498,6 +534,11 @@ def held_body(rec, cand, basis, d, problems):
         d["blurb"],
         "",
         d["summary"],
+        "",
+        "**Reel script:**",
+        *[f"{i + 1}. {b}" for i, b in enumerate(d.get("reelBlocks", []))],
+        f"On screen: {d.get('reelStat', {}).get('value')}{d.get('reelStat', {}).get('suffix', '')} "
+        f"{d.get('reelStat', {}).get('label', '')}",
         "",
         "Nothing was published. To publish it anyway, fix the text and add it to "
         "`scripts/studies-source.json` by hand. Close this issue when you are done; "
@@ -603,8 +644,9 @@ def main():
             continue
 
         attempt["outcome"] = "published"
+        index = max(e["index"] for e in entries) + 1
         published = {
-            "index": max(e["index"] for e in entries) + 1,
+            "index": index,
             "date": today.isoformat(),
             "title": d["title"].rstrip("."),
             "tag": d["tag"],
@@ -621,6 +663,20 @@ def main():
             "card": {"head": d["cardHead"].strip(), "accent": d["cardAccent"].strip()},
             "hashtags": [re.sub(r"[^a-z0-9_]", "", h.lower().lstrip("#"))
                          for h in d["hashtags"]][:15],
+            # Voice alternates and the colour theme rotates by study number,
+            # continuing the sequence the hand-made Reels used.
+            "reel": {
+                "blocks": [b.strip() for b in d["reelBlocks"]],
+                "stat": {k: v for k, v in (
+                    ("value", int(d["reelStat"]["value"]) if float(d["reelStat"]["value"]).is_integer()
+                     else d["reelStat"]["value"]),
+                    ("suffix", d["reelStat"]["suffix"]),
+                    ("label", d["reelStat"]["label"].upper().strip()),
+                    ("block", d["reelStat"]["block"])) if v != ""},
+                "symbol": d["reelSymbol"],
+                "voice": "Andrew" if index % 2 else "Ava",
+                "theme": ["slate", "plum", "blue", "green", "orange"][index % 5],
+            },
             "writtenBy": {"model": MODEL, "basis": basis, "checked": today.isoformat(),
                           "foundVia": cand["from"]},
         }

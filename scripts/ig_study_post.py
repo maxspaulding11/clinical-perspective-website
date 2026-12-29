@@ -1,32 +1,27 @@
 # -*- coding: utf-8 -*-
-"""Make and post the Instagram image for the day's AI-written study.
+"""Make and post the Instagram Reel for the day's AI-written study.
 
 Two steps, run at different times on purpose:
 
     python scripts/ig_study_post.py make              # in the daily build, ~midnight
     python scripts/ig_study_post.py publish [--live]  # in post-study.yml, 06:00 Eastern
 
-`make` draws a 1080x1350 card for the study dated today, if that study was
-written by scripts/auto_study.py, and saves it to assets/ig/. The build commits
-it and the site deploys it, which matters: Instagram's API does not accept an
-upload. It fetches the image from a public URL itself, so the card has to be
-live on the site before anything can be posted. Six hours between the two
-steps leaves plenty of room for that, and 06:00 is when the Reels used to go
-out.
+`make` draws the Reel's 1080x1350 cover for the study dated today, if
+scripts/auto_study.py wrote it, and saves it to assets/ig/. The build commits
+it and the site serves it: Instagram takes the cover only as a public URL.
 
-`publish` posts that card with a caption to Instagram, then the same picture
-to the Facebook Page. Without --live it does everything except post. It
-refuses to post twice: it first reads the account's recent posts and stops if
-one already links to the study.
+`publish` renders the Reel with scripts/reel_maker.py (the house format:
+narrated lines appearing word by word, a figure counting up, a CC music bed),
+uploads the video file straight to Instagram with that cover, then posts the
+same Reel to the Facebook Page. The video is uploaded from the runner, so it
+never has to be hosted anywhere. Without --live it checks the Meta connection
+and renders nothing. It refuses to post twice: it reads the account's recent
+posts first and stops if one already links to the study.
 
 If the Meta token is missing or rejected (Meta blocked the developer account
-twice in October 2026), it says so, opens one GitHub issue (GitHub emails the
-owner), and exits cleanly so the morning does not go red every day. The study
-itself is already on the site by then; only the Instagram post is lost.
-
-The card copies the layout measured for the Reel covers in Posts/make_covers.py
-(logo tile, brand line, tracked eyebrow, two-part headline, rule, handle) and
-adds the blurb and a line saying the summary was written by AI.
+twice in October 2026), or the Reel cannot be made, it says why, opens one
+GitHub issue (GitHub emails the owner), and exits cleanly so the morning does
+not go red every day. The study itself is already on the site by then.
 """
 import argparse
 import colorsys
@@ -36,6 +31,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -69,7 +65,7 @@ def todays_study(day):
         entries = json.load(f)
     for e in entries:
         if e.get("date") == day and e.get("writtenBy") and e.get("card") \
-                and not e.get("draft"):
+                and e.get("reel") and not e.get("draft"):
             return e
     return None
 
@@ -86,11 +82,11 @@ def slug_for(entry):
 
 
 def card_path(entry):
-    return os.path.join(OUT_DIR, f"study-{entry['index']}.jpg")
+    return os.path.join(OUT_DIR, f"study-{entry['index']}-cover.jpg")
 
 
 def card_url(entry):
-    return f"{BASE_URL}/assets/ig/study-{entry['index']}.jpg"
+    return f"{BASE_URL}/assets/ig/study-{entry['index']}-cover.jpg"
 
 
 # ------------------------------------------------------------------ the card
@@ -101,23 +97,24 @@ INK = (43, 33, 24)
 TILE = (242, 233, 216)
 LOGO_TOP, LOGO_SIZE = 84, 110
 BRAND_BASE = 241
-EYEBROW_TOP = 420
-HEAD_TOP = 470
+# Measured off the hand-made Reel covers (Posts/make_covers.py), so these sit
+# in the profile grid without a seam.
+EYEBROW_TOP = 477
+HEAD_TOP = 529
 HEAD_MAX_W = 860
-HEAD_SIZES = (62, 58, 54, 50, 46)
-BLURB_MAX_W = 820
-RULE_Y, RULE_W, RULE_H = 1150, 74, 3
-HANDLE_TOP = 1180
-NOTE_TOP = 1240
+HEAD_LEADING = 78
+HEAD_SIZES = (62, 58, 54, 50, 46, 42)
+RULE_Y, RULE_W, RULE_H = 1172, 74, 3
+HANDLE_TOP = 1205
+NOTE_TOP = 1262
 BORDER_INSET = 34
 
-# Colour covers take one of these, in turn by study number; cream covers take
-# an accent. Both lists are the hues the Reel covers have used, so a new card
-# sits in the grid without looking like it came from somewhere else.
-BASES = [(34, 66, 120), (46, 104, 70), (148, 74, 40), (92, 44, 92),
-         (46, 110, 107), (120, 52, 60), (60, 60, 110), (110, 84, 30)]
-ACCENTS = [(132, 48, 66), (66, 70, 146), (36, 104, 98), (168, 86, 36),
-           (69, 97, 158), (138, 90, 30), (96, 60, 130), (40, 110, 70)]
+# Covers alternate cream (odd study numbers) and colour (even), as the
+# hand-made ones do, in the hue of the Reel's own colour theme.
+THEME_BASE = {"blue": (34, 66, 120), "green": (46, 104, 70), "plum": (92, 44, 92),
+              "orange": (148, 74, 40), "slate": (58, 70, 82)}
+THEME_ACCENT = {"blue": (66, 70, 146), "green": (36, 104, 98), "plum": (132, 48, 66),
+                "orange": (168, 86, 36), "slate": (70, 84, 100)}
 
 # Fonts: the site's own (Lora, Source Sans 3) if their files are in
 # scripts/fonts/, else what the Reel covers used on Windows, else the DejaVu
@@ -202,31 +199,18 @@ def wrap(draw, words, fonts, max_w):
     return lines
 
 
-def wrap_plain(draw, text, f, max_w):
-    lines, cur = [], ""
-    for w in text.split():
-        trial = (cur + " " + w).strip()
-        if cur and draw.textlength(trial, font=f) > max_w:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = trial
-    if cur:
-        lines.append(cur)
-    return lines
-
-
 def render(entry):
     from PIL import Image, ImageDraw
     i = entry["index"]
+    theme = (entry.get("reel") or {}).get("theme", "blue")
     if i % 2 == 0:                                  # colour card
-        base = BASES[(i // 2) % len(BASES)]
+        base = THEME_BASE[theme]
         card = gradient(base, lighten(base, 0.22))
         fill, accent, border, rule = CREAM, tint(base), lighten(base, 0.30), CREAM
         soft = lighten(base, 0.62)
     else:                                           # cream card
         card = gradient((255, 255, 255), (246, 238, 223))
-        accent = ACCENTS[(i // 2) % len(ACCENTS)]
+        accent = THEME_ACCENT[theme]
         fill, border, rule = INK, (218, 213, 207), accent
         soft = (110, 98, 86)
     d = ImageDraw.Draw(card)
@@ -257,7 +241,7 @@ def render(entry):
         lines = wrap(d, words, fonts, HEAD_MAX_W)
         if len(lines) <= 2:
             break
-    leading = round(size * 1.26)
+    leading = HEAD_LEADING if size >= 54 else round(size * 1.3)
     y = HEAD_TOP
     for line in lines:
         widths = [d.textlength(t, font=fonts[s]) for t, s in line]
@@ -268,25 +252,13 @@ def render(entry):
             x += w + space
         y += leading
 
-    # The blurb, as large as fits between the headline and the rule.
-    top = y + 48
-    for size in (38, 36, 34, 32, 30, 28):
-        f_blurb = font("sans", size)
-        blines = wrap_plain(d, entry["blurb"], f_blurb, BLURB_MAX_W)
-        lead = round(size * 1.42)
-        if top + lead * len(blines) <= RULE_Y - 40:
-            break
-    for k, line in enumerate(blines):
-        lw = d.textlength(line, font=f_blurb)
-        d.text(((W - lw) / 2, top + k * lead), line, font=f_blurb, fill=fill)
-
     d.rectangle([(W - RULE_W) // 2, RULE_Y, (W + RULE_W) // 2, RULE_Y + RULE_H - 1], fill=rule)
     f_handle = font("sans_sb", 30)
     hb = f_handle.getbbox(HANDLE)
     d.text(((W - (hb[2] - hb[0])) // 2 - hb[0], HANDLE_TOP - hb[1]), HANDLE,
            font=f_handle, fill=fill)
     f_note = font("sans", 22)
-    note = "Summary written by AI and checked against the paper \u00b7 details in caption"
+    note = "Written by AI and checked against the paper \u00b7 details in caption"
     nw = d.textlength(note, font=f_note)
     d.text(((W - nw) / 2, NOTE_TOP), note, font=f_note, fill=soft)
     return card
@@ -295,23 +267,25 @@ def render(entry):
 def make(day):
     entry = todays_study(day)
     if not entry:
-        print(f"No AI-written study dated {day}, so no card to make.")
+        print(f"No AI-written study dated {day}, so no Reel cover to make.")
         return 0
     os.makedirs(OUT_DIR, exist_ok=True)
     path = card_path(entry)
     render(entry).save(path, "JPEG", quality=86, optimize=True, progressive=True)
-    print(f"Card for study {entry['index']}: {os.path.relpath(path, SITE)} "
+    print(f"Reel cover for study {entry['index']}: {os.path.relpath(path, SITE)} "
           f"({os.path.getsize(path) // 1024} KB)")
     return 0
 
 
 # ------------------------------------------------------------------ the caption
 
-def caption(entry):
+def caption(entry, track=None):
     url = f"{BASE_URL}/studies/{slug_for(entry)}.html"
     cite = " \u00b7 ".join(x for x in (entry.get("journal"), entry.get("authors"),
                                         entry.get("pubdate")) if x)
     tags = " ".join("#" + h for h in entry.get("hashtags", []) if h)
+    music = (f"Music: {track['name']} by {track['author']} ({track['licence']})"
+             if track else "")
     parts = [
         entry["title"],
         entry["blurb"],
@@ -322,10 +296,22 @@ def caption(entry):
         "against the paper. No person reviewed it before it was posted. "
         "Spotted an error? Email theclinicalperspective@gmail.com and we will "
         "correct it publicly.",
+        music,
         tags,
     ]
-    text = "\n\n".join(p for p in parts if p)
-    return text[:2200]          # Instagram's hard limit
+    return "\n\n".join(p for p in parts if p)[:2200]   # Instagram's hard limit
+
+
+# ------------------------------------------------------------------ the Reel
+
+def make_video(entry, dest):
+    """Render the Reel. Returns the music track, which the caption credits."""
+    import reel_maker
+    r = entry["reel"]
+    spec = {"post": entry["index"], "tag": entry["tag"], "voice": r["voice"],
+            "theme": r["theme"], "symbol": r["symbol"], "blocks": r["blocks"],
+            "stat": r.get("stat")}
+    return reel_maker.make_reel(spec, dest)["track"]
 
 
 # ------------------------------------------------------------------ Meta
@@ -349,6 +335,26 @@ def api(path, params=None, post=False, token=None):
     except urllib.error.HTTPError as e:
         raise MetaError(f"Meta API error {e.code} on {path.split('?')[0]}: "
                         f"{e.read().decode(errors='replace')[:500]}")
+
+
+def upload_bytes(url, auth, path):
+    """Send a local video to Meta's upload host. Both Instagram's resumable
+    upload and the Facebook Reel upload take the file this way, with the
+    token in a header and the size up front, so the video never needs a
+    public URL."""
+    data = open(path, "rb").read()
+    req = urllib.request.Request(url, data=data, method="POST")
+    req.add_header("Authorization", f"OAuth {auth}")
+    req.add_header("offset", "0")
+    req.add_header("file_size", str(len(data)))
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            body = json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        raise MetaError(f"upload failed {e.code}: {e.read().decode(errors='replace')[:500]}")
+    if body.get("success") is False:
+        raise MetaError(f"upload reported failure: {body}")
+    return body
 
 
 def token_problem(token):
@@ -382,27 +388,42 @@ def wait_for(url, minutes=10):
     return False
 
 
-def post_instagram(ig_user, token, image_url, text):
-    cid = api(f"{ig_user}/media", {"image_url": image_url, "caption": text},
-              post=True, token=token)["id"]
-    for _ in range(36):
+def post_instagram(ig_user, token, video, cover_url, text):
+    made = api(f"{ig_user}/media", {"media_type": "REELS", "upload_type": "resumable",
+                                     "caption": text, "cover_url": cover_url,
+                                     "share_to_feed": "true"}, post=True, token=token)
+    cid = made["id"]
+    upload_bytes(made.get("uri") or f"https://rupload.facebook.com/ig-api-upload/"
+                 f"{API.rsplit('/', 1)[-1]}/{cid}", token, video)
+    for _ in range(60):                      # five minutes
         status = api(cid, {"fields": "status_code,status"}, token=token)
         if status.get("status_code") == "FINISHED":
             break
         if status.get("status_code") == "ERROR":
-            raise MetaError(f"Instagram could not process the image: {status.get('status')}")
+            raise MetaError(f"Instagram could not process the Reel: {status.get('status')}")
         time.sleep(5)
+    else:
+        raise MetaError("Instagram never finished processing the Reel")
     return api(f"{ig_user}/media_publish", {"creation_id": cid}, post=True,
                token=token).get("id")
 
 
-def post_facebook(token, image_url, text):
+def post_facebook(token, video, text):
     pages = api("me/accounts", {"fields": "id,name,access_token"}, token=token).get("data") or []
     if not pages:
         raise MetaError("no Facebook Page is reachable with this token")
     page = pages[0]
-    return api(f"{page['id']}/photos", {"url": image_url, "message": text},
-               post=True, token=page.get("access_token") or token).get("id")
+    ptoken = page.get("access_token") or token
+    vid = api(f"{page['id']}/video_reels", {"upload_phase": "start"},
+              post=True, token=ptoken).get("video_id")
+    if not vid:
+        raise MetaError("Facebook gave no video id")
+    upload_bytes(f"https://rupload.facebook.com/video-upload/{API.rsplit('/', 1)[-1]}/{vid}",
+                 ptoken, video)
+    api(f"{page['id']}/video_reels", {"upload_phase": "finish", "video_id": vid,
+                                      "video_state": "PUBLISHED", "description": text},
+        post=True, token=ptoken)
+    return vid
 
 
 def file_issue_once(title, body):
@@ -429,7 +450,13 @@ def file_issue_once(title, body):
         print(f"  could not file the issue: {err.code}")
 
 
-def publish(day, live, only_at_hour=None):
+FALLBACK = ("The study is on the site; only the Instagram and Facebook Reel are "
+            "missing. If Meta has blocked the developer account again, the "
+            "fallback is a scheduling service (option 2). Close this issue once "
+            "posting works and it will report the next failure.")
+
+
+def publish(day, live, only_at_hour=None, video_out=None):
     if only_at_hour is not None:
         try:
             from zoneinfo import ZoneInfo
@@ -441,55 +468,53 @@ def publish(day, live, only_at_hour=None):
         except Exception:  # noqa: BLE001
             pass
     token, ig_user = os.environ.get("IG_ACCESS_TOKEN"), os.environ.get("IG_USER_ID")
-    if not live:
-        # A test run answers the first question before any other: does Meta
-        # still accept the token? It posts nothing and files nothing.
-        problem = token_problem(token) or (None if ig_user else "IG_USER_ID is not set")
-        print(f"Meta connection: {'NOT WORKING: ' + problem if problem else 'working'}")
-        if not problem:
-            acct = api(ig_user, {"fields": "username"}, token=token)
-            print(f"  posts would go to @{acct.get('username')}")
+    problem = token_problem(token) or (None if ig_user else "IG_USER_ID is not set")
+    print(f"Meta connection: {'NOT WORKING: ' + problem if problem else 'working'}")
+    if not problem:
+        try:
+            print(f"  posts would go to @{api(ig_user, {'fields': 'username'}, token=token).get('username')}")
+        except MetaError as e:
+            problem = str(e)
+            print(f"  but the Instagram account cannot be read: {e}")
+
     entry = todays_study(day)
     if not entry:
         print(f"No AI-written study dated {day}; nothing to post.")
         return 0
-    image = card_url(entry)
-    text = caption(entry)
     print(f"Study {entry['index']}: {entry['title']}")
-    print(f"  image: {image}\n  caption: {len(text)} characters")
-    if not wait_for(image, minutes=10 if live else 1):
-        print("  the card is not live on the site; has the daily build deployed?")
-        return 1
     if not live:
-        print("\nDRY RUN: nothing was posted. The caption would be:\n\n" + text)
+        print("\nTEST RUN: nothing was rendered or posted. The caption would be:\n\n"
+              + caption(entry, {"name": "<track>", "author": "<artist>", "licence": "CC BY"}))
         return 0
-
-    problem = token_problem(token) or (None if ig_user else "IG_USER_ID is not set")
     if problem:
         print(f"  NOT POSTED: {problem}")
-        file_issue_once(
-            "Instagram posting is not working",
-            f"The daily Instagram post for the AI-written study could not go out: "
-            f"{problem}.\n\nThe study is on the site; only the Instagram and "
-            f"Facebook posts are missing. If Meta has blocked the developer "
-            f"account again, the fallback is a scheduling service (option 2). "
-            f"Close this issue once posting works and it will report the next failure.")
+        file_issue_once("Instagram posting is not working",
+                        f"Today's Reel could not go out: {problem}.\n\n{FALLBACK}")
         return 0
+
     url = f"{BASE_URL}/studies/{slug_for(entry)}.html"
+    cover = card_url(entry)
     try:
         if already_posted(ig_user, token, url):
             print("  already on Instagram; not posting twice")
             return 0
-        media = post_instagram(ig_user, token, image, text)
+        if not wait_for(cover):
+            raise MetaError(f"the cover {cover} is not live on the site")
+        video = video_out or os.path.join(tempfile.gettempdir(), f"study-{entry['index']}.mp4")
+        print("  rendering the Reel")
+        track = make_video(entry, video)
+        text = caption(entry, track)
+        media = post_instagram(ig_user, token, video, cover, text)
         print(f"  posted to Instagram: {media}")
-    except MetaError as e:
+    except (MetaError, SystemExit, Exception) as e:  # noqa: BLE001
         print(f"  NOT POSTED: {e}")
         file_issue_once("Instagram posting is not working",
-                        f"Posting study {entry['index']} failed:\n\n```\n{e}\n```")
+                        f"Posting the Reel for study {entry['index']} failed:\n\n"
+                        f"```\n{e}\n```\n\n{FALLBACK}")
         return 0
     # Instagram has gone out; a Facebook failure must not undo or repeat it.
     try:
-        print(f"  posted to Facebook: {post_facebook(token, image, text)}")
+        print(f"  posted to Facebook: {post_facebook(token, video, text)}")
     except MetaError as e:
         print(f"  Facebook failed (Instagram already posted): {e}")
     return 0
@@ -497,7 +522,9 @@ def publish(day, live, only_at_hour=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["make", "publish"])
+    ap.add_argument("step", choices=["make", "publish", "preview"],
+                    help="preview: render the day's Reel to --out and post nothing")
+    ap.add_argument("--out", help="preview: where to write the .mp4")
     ap.add_argument("--day", help="YYYY-MM-DD; default today in New York")
     ap.add_argument("--live", action="store_true", help="publish: actually post")
     ap.add_argument("--only-at-hour", type=int, default=None)
@@ -505,6 +532,14 @@ def main():
     day = args.day or eastern_today().isoformat()
     if args.step == "make":
         return make(day)
+    if args.step == "preview":
+        entry = todays_study(day)
+        if not entry:
+            raise SystemExit(f"No AI-written study dated {day}.")
+        out = args.out or f"study-{entry['index']}.mp4"
+        track = make_video(entry, out)
+        print(f"wrote {out}\n\n" + caption(entry, track))
+        return 0
     return publish(day, args.live, args.only_at_hour)
 
 

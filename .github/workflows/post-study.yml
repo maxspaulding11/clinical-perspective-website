@@ -1,8 +1,9 @@
-# Post the day's AI-written study to Instagram and the Facebook Page.
+# Post the day's AI-written study as a Reel to Instagram and the Facebook Page.
 #
-# The daily build (about midnight Eastern) writes the study and draws its card;
-# this posts the card at 06:00 Eastern, by which time the site has deployed it.
-# Instagram fetches the image from the site itself, so it has to be live first.
+# The daily build (about midnight Eastern) writes the study, its Reel script
+# and the Reel's cover. At 06:00 Eastern this renders the Reel in the house
+# format (scripts/reel_maker.py, about 90 seconds) and uploads it. Instagram
+# fetches the cover from the site, so the build has to have deployed it first.
 #
 # Days without an AI-written study post nothing and pass. If Meta rejects the
 # token (it blocked the developer account twice in October 2026), the run still
@@ -11,7 +12,7 @@
 #
 # To switch posting off, disable this workflow in the Actions tab. The studies
 # keep being written and published on the site either way.
-name: Post the day's study
+name: Post the day's study Reel
 
 on:
   schedule:
@@ -25,7 +26,7 @@ on:
         description: "Day to post (YYYY-MM-DD). Blank = today."
         required: false
       live:
-        description: "Actually post. Unchecked = test run: checks the Meta connection and shows the caption."
+        description: "Actually post. Unticked = test run: checks the Meta connection and shows the caption."
         type: boolean
         default: false
 
@@ -42,6 +43,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # ffmpeg encodes the video; edge-tts is the narrator (the same free
+      # Microsoft voices, Andrew and Ava, as every hand-made Reel).
+      - name: Install the video tools
+        if: ${{ github.event_name == 'schedule' || inputs.live }}
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install --quiet pillow edge-tts==7.4.3
 
       - name: Post
         env:
