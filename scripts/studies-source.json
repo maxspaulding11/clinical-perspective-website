@@ -1998,5 +1998,66 @@
    "checked": "2026-12-29",
    "foundVia": "pubmed search"
   }
+ },
+ {
+  "index": 131,
+  "date": "2026-12-30",
+  "title": "Home brain stimulation did not improve working memory in young people with ADHD, though parents saw less inattention",
+  "tag": "Treatment",
+  "blurb": "In a sham-controlled trial analysing 38 young people with ADHD, ten planned home sessions of tDCS with working memory training did not improve working memory. Parent-rated inattention was lower, a secondary finding that needs confirmation.",
+  "summary": "ADHD is among the most common neurodevelopmental conditions in young people, and medication does not suit everyone, so non-drug options are being explored. Transcranial direct current stimulation (tDCS) applies weak electrical currents to modulate activity in targeted brain regions. This exploratory phase 2a, double-blind, sham-controlled trial at university hospitals in Germany and Portugal tested ten planned home sessions of individualised multichannel tDCS over both dorsolateral prefrontal cortices. Each session was paired with computerised working memory training and delivered by trained caregivers with remote monitoring. Participants were aged 10 to 18, had an IQ of at least 80 and were not taking ADHD medication during the study. Of 173 assessed, 44 were randomised and 38 analysed: 17 active, 21 sham. The primary outcome, n-back working memory accuracy, did not differ between groups after the intervention (mean difference -0.12, P = .49), nor did other working memory and attention measures. Parents, however, rated inattention lower in the active group after the intervention (mean difference -3.90) and at follow-up (-3.87), though only the first survived post hoc Bonferroni correction. Hyperactivity, impulsivity and self-rated symptoms did not differ. Self-rated social support was lower in the active group at follow-up, an exploratory finding the authors say does not establish harm. Stimulation was well tolerated, with no serious adverse events, and treatment guesses suggested blinding held. The authors describe the inattention finding as a possible clinical effect of uncertain significance needing confirmation in larger trials. The limits are considerable. The trial missed its target sample size, partly through COVID-19 restrictions and the need to stop medication, so modest effects could go undetected; secondary outcomes were exploratory; and no minimal clinically important difference exists for this inattention subscale. Most participants had the inattentive presentation, and the demanding design may have favoured well-organised families. For now, home tDCS for ADHD looks well tolerated but unproven, with one signal worth testing properly.",
+  "journal": "JAMA Network Open",
+  "authors": "Fabienne Schlechter, et al.",
+  "pubdate": "December 2026",
+  "pmid": "43131047",
+  "doi": "10.1001/jamanetworkopen.2026.46972",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/43131047/",
+  "instagram": "",
+  "card": {
+   "head": "Home brain stimulation,",
+   "accent": "no memory gain"
+  },
+  "hashtags": [
+   "tdcs",
+   "adhd",
+   "brainstimulation",
+   "childadhd",
+   "adolescentmentalhealth",
+   "workingmemory",
+   "neuromodulation",
+   "clinicaltrial",
+   "childpsychiatry",
+   "neurodevelopmental",
+   "psychology",
+   "mentalhealth",
+   "research"
+  ],
+  "reel": {
+   "blocks": [
+    "Can home brain stimulation help children with ADHD?",
+    "A trial tested it against sham stimulation.",
+    "Thirty-eight young people off ADHD medication were analysed.",
+    "Ten home sessions came with memory training.",
+    "Working memory did not improve compared with sham.",
+    "Parents did rate inattention about four points lower.",
+    "But that was secondary, in a small sample.",
+    "Its everyday meaning is still unclear.",
+    "Well tolerated, but unproven until larger trials."
+   ],
+   "stat": {
+    "value": 38,
+    "label": "YOUNG PEOPLE ANALYSED",
+    "block": 2
+   },
+   "symbol": "brain",
+   "voice": "Andrew",
+   "theme": "plum"
+  },
+  "writtenBy": {
+   "model": "claude-opus-5-5",
+   "basis": "full text",
+   "checked": "2026-12-30",
+   "foundVia": "pubmed search"
+  }
  }
 ]
