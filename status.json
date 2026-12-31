@@ -1,15 +1,15 @@
 {
  "_readme": "Written by scripts/render_status.py on every build. If builtOn is not recent, the daily build is not running.",
- "builtOn": "2026-12-30",
+ "builtOn": "2026-12-31",
  "studies": {
-  "published": 131,
-  "newest": "2026-12-30",
+  "published": 132,
+  "newest": "2026-12-31",
   "queued": 0,
   "next": null
  },
  "reels": {
-  "queued": 7,
-  "next": "2026-12-30",
+  "queued": 6,
+  "next": "2026-12-31",
   "last": "2027-01-05"
  },
  "tracker": {

@@ -2059,5 +2059,67 @@
    "checked": "2026-12-30",
    "foundVia": "pubmed search"
   }
+ },
+ {
+  "index": 132,
+  "date": "2026-12-31",
+  "title": "Culturally adapted psychoeducation delayed mood episode recurrence in adults with bipolar disorder in Pakistan",
+  "tag": "Treatment",
+  "blurb": "In a trial of 303 adults with remitted bipolar disorder in Pakistan, 12 sessions of culturally adapted psychoeducation added to usual care lowered the risk of mood episode recurrence over 48 weeks (hazard ratio 0.54), though most in both groups still relapsed.",
+  "summary": "Bipolar disorder is a chronic, highly recurrent mood disorder, and preventing new episodes is a central aim of long-term care. Psychoeducation can reduce relapse, but the evidence comes mostly from high-income settings. This multicentre, assessor-masked randomised trial tested culturally adapted psychoeducation (CaPE) in Pakistan, where routine care is mainly medication. At seven urban outpatient centres, 303 adults with bipolar I or II disorder in remission were randomised to CaPE plus usual care (155) or usual care alone (148). CaPE comprised 12 weekly one-to-one sessions in Urdu, delivered by master's-level psychologists and drawing on local idioms and beliefs about illness. The primary outcome, time to recurrence of any mood episode over 48 weeks, was assessed by masked interviewers using the Longitudinal Interval Follow-up Evaluation; 93.7% provided 12-month data. Recurrence was recorded in 81.9% of the CaPE group and 93.2% of the usual care group, and CaPE was associated with longer time to recurrence (adjusted hazard ratio 0.54), an estimated 46% lower risk. Risk of both depressive and manic or hypomanic recurrence was lower. At 12 months, CaPE participants also scored better on recovery, illness knowledge, medication adherence and depression, though the gap in mania ratings was no longer significant. No adverse events were judged related to CaPE. The authors suggest CaPE could strengthen maintenance treatment in Pakistan and other low-resource settings. The caveats matter. Participants and clinicians knew their allocation, and the authors note the early rise in recurrence in the usual care group could partly reflect disappointment or expectancy. The comparison was usual care rather than another structured treatment, secondary outcomes were exploratory, follow-up lasted 48 weeks, and participants were urban outpatients without active suicidality, substance use disorder or unstable housing. Within those limits, the trial offers strong evidence that adapted individual psychoeducation can delay relapse alongside routine care in this setting.",
+  "journal": "eClinicalMedicine",
+  "authors": "M. Ishrat Husain, et al.",
+  "pubdate": "October 2026",
+  "pmid": "42964307",
+  "doi": "10.1016/j.eclinm.2026.104271",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/42964307/",
+  "instagram": "",
+  "card": {
+   "head": "Bipolar relapse risk",
+   "accent": "46% lower"
+  },
+  "hashtags": [
+   "bipolardisorder",
+   "psychoeducation",
+   "culturaladaptation",
+   "relapseprevention",
+   "pakistan",
+   "globalmentalhealth",
+   "mooddisorders",
+   "randomisedcontrolledtrial",
+   "clinicalpsychology",
+   "psychiatry",
+   "psychology",
+   "mentalhealth",
+   "research"
+  ],
+  "reel": {
+   "blocks": [
+    "Can learning about bipolar disorder prevent relapse?",
+    "A Pakistani trial enrolled three hundred adults in remission",
+    "Some added twelve adapted psychoeducation sessions to usual care",
+    "Their relapse risk was forty-six percent lower",
+    "Depression and medication adherence improved too",
+    "Yet most in both groups still relapsed",
+    "Participants knew their group assignment",
+    "And follow-up lasted only about a year",
+    "A strong signal for adapted psychoeducation alongside routine care"
+   ],
+   "stat": {
+    "value": 46,
+    "suffix": "%",
+    "label": "LOWER RECURRENCE RISK",
+    "block": 3
+   },
+   "symbol": "book",
+   "voice": "Ava",
+   "theme": "blue"
+  },
+  "writtenBy": {
+   "model": "claude-opus-5-5",
+   "basis": "full text",
+   "checked": "2026-12-31",
+   "foundVia": "pubmed search"
+  }
  }
 ]
