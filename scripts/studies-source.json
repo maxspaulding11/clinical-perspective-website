@@ -2121,5 +2121,67 @@
    "checked": "2026-12-31",
    "foundVia": "pubmed search"
   }
+ },
+ {
+  "index": 133,
+  "date": "2027-01-01",
+  "title": "Horse riding and horse-free barn lessons both eased irritability and hyperactivity in autistic youth",
+  "tag": "Treatment",
+  "blurb": "In a trial of 236 autistic youth with psychiatric comorbidity, both therapeutic horseback riding and horse-free barn lessons cut caregiver-rated irritability and hyperactivity versus a waitlist. Riding reduced hyperactivity more (d = 0.39).",
+  "summary": "Many autistic young people also have psychiatric symptoms such as ADHD, anxiety or mood problems, and the irritability and hyperactivity that follow can be hard for families to manage. Equine-assisted services are increasingly used, but rigorous trials are needed. This two-site randomised trial in Colorado and Maine enrolled 236 youth aged 6 to 16 with autism and co-occurring psychiatric symptoms. They were assigned to 10 weekly group lessons of therapeutic horseback riding (THR), horse-focused barn activities with no direct horse contact (BA), or a 10-week wait followed by a hybrid of the two. Co-primary outcomes were caregiver-rated irritability and hyperactivity on the Aberrant Behavior Checklist, and a blinded speech therapist assessed spoken language. Analyses included the 169 who attended at least one lesson (74 THR, 67 BA, 28 waitlist). Compared with waiting, both THR and BA reduced irritability (d = 1.15 and 1.04) and hyperactivity (d = 1.06 and 0.68). THR reduced hyperactivity more than BA (d = 0.39, P = .03), a gap that emerged by week 4. Both groups also improved versus waitlist on caregiver-rated emotion dysregulation and social behaviour, but not on spoken language. The only adverse event was a fall from a horse startled by a noise. The authors conclude that equine-assisted activities are effective for behaviour challenges in this group and that riding may add benefit for hyperactivity. The caveats are substantial. Most outcomes came from caregivers who knew their child's group, and the authors note that higher pre-intervention dropout from BA (44% vs 19%) suggests greater expectations of riding. The allocation ratio changed mid-study, the waitlist group was small, only 169 of 236 were analysed, secondary outcomes were not corrected for multiple testing, there was no follow-up beyond the 10-week programme, and most participants were verbally fluent. Horse-centred group programmes look promising for short-term behaviour, but the gains rest largely on parent reports.",
+  "journal": "Pediatrics",
+  "authors": "Robin L. Gabriels, et al.",
+  "pubdate": "November 2026",
+  "pmid": "42849910",
+  "doi": "10.1542/peds.2026-077263",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/42849910/",
+  "instagram": "",
+  "card": {
+   "head": "Riding or barn class,",
+   "accent": "both eased behaviour"
+  },
+  "hashtags": [
+   "autism",
+   "autismresearch",
+   "equinetherapy",
+   "therapeuticriding",
+   "animalassistedtherapy",
+   "adhd",
+   "irritability",
+   "childmentalhealth",
+   "neurodiversity",
+   "randomisedtrial",
+   "clinicalpsychology",
+   "psychology",
+   "mentalhealth",
+   "research"
+  ],
+  "reel": {
+   "blocks": [
+    "Can horses help autistic children with psychiatric symptoms?",
+    "A trial randomised two hundred and thirty-six young people",
+    "Riding, horse-free barn lessons, or a waitlist",
+    "Both programmes eased parent-rated irritability and hyperactivity",
+    "Riding cut hyperactivity a little more",
+    "But parents knew which group their child joined",
+    "And there was no follow-up after ten weeks",
+    "The authors suggest blinded teacher ratings next",
+    "Promising, but resting largely on parent reports"
+   ],
+   "stat": {
+    "value": 236,
+    "label": "YOUTH RANDOMISED",
+    "block": 1
+   },
+   "symbol": "heart",
+   "voice": "Andrew",
+   "theme": "green"
+  },
+  "writtenBy": {
+   "model": "claude-opus-5-5",
+   "basis": "full text",
+   "checked": "2027-01-01",
+   "foundVia": "pubmed search"
+  }
  }
 ]
