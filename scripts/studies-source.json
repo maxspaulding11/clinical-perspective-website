@@ -2183,5 +2183,67 @@
    "checked": "2027-01-01",
    "foundVia": "pubmed search"
   }
+ },
+ {
+  "index": 134,
+  "date": "2027-01-02",
+  "title": "News coverage of psilocybin therapy often runs ahead of trial evidence, especially on PTSD and safety",
+  "tag": "Psychedelics",
+  "blurb": "Comparing 70 psilocybin trials with 172 news articles, researchers found 43% of articles cited PTSD, which no included trial had studied, and only 30% mentioned safety. Most trials (93%) had fewer than 100 participants.",
+  "summary": "Psilocybin, the compound in hallucinogenic mushrooms, has drawn growing interest as a possible mental health treatment, and many people rely on news media for health information. This systematic review asked whether coverage reflects the strengths and limits of the trial evidence. The researchers compared 70 English-language clinical trials of psilocybin for clinical indications published from 2014 to October 2024 with 172 English-language online news articles on its clinical use published from 2014 to April 2025, coding indication, efficacy claims, safety content and, for media, tone. Of the trials, 36 (51%) were randomised, 65 (93%) had fewer than 100 participants, and 49 (70%) reported benefit for the primary outcome. Similarly, 125 articles (73%) made at least one positive efficacy claim and 122 (71%) took a favourable tone. Depression led in both trials (67%) and media (80%), but 74 articles (43%) mentioned PTSD, which no included trial studied, and 72 (42%) mentioned anxiety, studied in only 4 trials. Safety outcomes appeared in 31 trials (44%), mostly short-term effects such as transient anxiety, nausea or headache; only 4 (6%) assessed long-term safety. Just 51 articles (30%) mentioned safety at all. The authors conclude that trials were more explicit about limitations, while media often presented benefits as established, extended them to poorly studied conditions and offered less safety information; they call for clearer communication of indication-specific evidence and uncertainty. The review has limits. Analyses were descriptive, the media sample covered only English-language online text news, likely dominated by US and Canadian outlets, and television, radio, podcasts and social media were not assessed. Tone coding was partly subjective, with moderate agreement between reviewers, and the certainty of trial evidence was not graded. The findings suggest news about psilocybin therapy often runs ahead of a small, early-stage evidence base, especially beyond depression.",
+  "journal": "JAMA Network Open",
+  "authors": "Kim Madden, et al.",
+  "pubdate": "October 2026",
+  "pmid": "42900476",
+  "doi": "10.1001/jamanetworkopen.2026.38843",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/42900476/",
+  "instagram": "",
+  "card": {
+   "head": "Psilocybin in the news,",
+   "accent": "ahead of the trials"
+  },
+  "hashtags": [
+   "psilocybin",
+   "psychedelictherapy",
+   "psychedelics",
+   "healthjournalism",
+   "sciencecommunication",
+   "medialiteracy",
+   "ptsd",
+   "depression",
+   "evidencebasedpractice",
+   "clinicalpsychology",
+   "psychology",
+   "mentalhealth",
+   "research"
+  ],
+  "reel": {
+   "blocks": [
+    "Does the news get psilocybin right?",
+    "Researchers compared seventy trials with one hundred seventy-two news stories",
+    "Most trials had under one hundred participants",
+    "Seven in ten stories took a favourable tone",
+    "Over four in ten cited PTSD, which no trial studied",
+    "Only three in ten mentioned safety",
+    "Only English-language online news was reviewed",
+    "And rating tone was partly subjective",
+    "Headlines seem to run ahead of the evidence"
+   ],
+   "stat": {
+    "value": 71,
+    "suffix": "%",
+    "label": "FAVOURABLE NEWS TONE",
+    "block": 3
+   },
+   "symbol": "monitor",
+   "voice": "Ava",
+   "theme": "orange"
+  },
+  "writtenBy": {
+   "model": "claude-opus-5-5",
+   "basis": "full text",
+   "checked": "2027-01-02",
+   "foundVia": "pubmed search"
+  }
  }
 ]

@@ -38,5 +38,15 @@
   "outcome": "published",
   "date": "2027-01-01",
   "costUSD": 0.6686
+ },
+ {
+  "pmid": "42900476",
+  "doi": "10.1001/jamanetworkopen.2026.38843",
+  "title": "Clinical Evidence on Psilocybin and Its Representation in Media Reporting: A Systematic Review",
+  "from": "pubmed search",
+  "basis": "full text",
+  "outcome": "published",
+  "date": "2027-01-02",
+  "costUSD": 0.2793
  }
 ]
